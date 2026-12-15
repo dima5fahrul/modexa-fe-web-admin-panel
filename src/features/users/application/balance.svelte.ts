@@ -1,5 +1,5 @@
 // The balance modal of P:pages/UsersPage.tsx: the target user, the form and its own error.
-import { ApiError } from "../../../shared/data/apiClient";
+import { codeOr } from "../../../shared/application/codeOr";
 import { locale } from "../../../shared/i18n/locale.svelte";
 import { adjustBalance } from "../data/usersRepository";
 import { parseBalanceAmount, type AdminUser } from "../domain/users";
@@ -37,7 +37,7 @@ export function createBalanceDialog() {
         await target.reload();
         target = null;
       } catch (err) {
-        error = err instanceof ApiError ? locale.feedback(err.code) : locale.ui("Could not save changes. Try again.");
+        error = codeOr(err, () => locale.ui("Could not save changes. Try again."));
       } finally {
         busy = false;
       }

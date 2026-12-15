@@ -47,7 +47,7 @@
       <button type="button" role="switch" class="admin-switch" aria-checked={lib.publish} aria-labelledby="library-publish-label" onclick={() => (lib.publish = !lib.publish)}></button>
       <span id="library-publish-label">{ui("Publish to users")}</span>
     </div>
-    {#if lib.formError}<div class="admin-error" role="alert">{lib.formError}</div>{/if}
+    {#if lib.formError}<div class="admin-error" role="alert">{locale.feedback(lib.formError)}</div>{/if}
     <div class="admin-modal-actions">
       <button type="button" class="admin-button admin-button-secondary" onclick={lib.closeForm} disabled={lib.saving}>{t("common.cancel")}</button>
       <button class="admin-button" type="submit" disabled={lib.saving}>{lib.saving ? ui("Saving...") : ui("Save changes")}</button>

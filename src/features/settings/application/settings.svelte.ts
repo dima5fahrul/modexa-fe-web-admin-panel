@@ -1,6 +1,6 @@
 // State of P:pages/SettingsPage.tsx: the settings read on open, the edited form, save, and the
 // error and saved lines (set and cleared at the same moments as the prototype).
-import { codeOr } from "../../../shared/application/codeOr";
+import { codeOr, loadErrorOf } from "../../../shared/application/codeOr";
 import { createApiResource } from "../../../shared/application/resource.svelte";
 import { locale } from "../../../shared/i18n/locale.svelte";
 import { saveSettings, SETTINGS_PATH } from "../data/settingsRepository";
@@ -14,7 +14,7 @@ export function createSettings() {
   let error = $state<string | null>(null);
   let saved = $state(false);
   let saving = $state(false);
-  const loadError = $derived(res.failure ? codeOr(res.failure, () => locale.ui("Could not load data. Try again.")) : null);
+  const loadError = $derived(loadErrorOf(res));
 
   return {
     get form() { return form; },

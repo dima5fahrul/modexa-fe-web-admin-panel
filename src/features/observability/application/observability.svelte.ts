@@ -1,9 +1,9 @@
 // State of the observability page. Like the prototype nothing loads on open: the summary is fetched
-// on "Load summary" (the prototype's api.get in its handler), so this uses apiGet, not createApiResource.
-import { ApiError, apiGet } from "../../../shared/data/apiClient";
+// on "Load summary" (the prototype's api.get in its handler), through the repository, not createApiResource.
+import { codeOr } from "../../../shared/application/codeOr";
 import { locale } from "../../../shared/i18n/locale.svelte";
 import { defaultRange, isValidRange, type Summary } from "../domain/observability";
-import { summaryPath } from "../data/observabilityRepository";
+import { fetchSummary } from "../data/observabilityRepository";
 
 export function createObservability() {
   const initial = defaultRange(new Date());
@@ -29,9 +29,9 @@ export function createObservability() {
       }
       loading = true;
       try {
-        summary = await apiGet<Summary>(summaryPath(from, to));
+        summary = await fetchSummary(from, to);
       } catch (err) {
-        error = err instanceof ApiError ? err.code : locale.t("common.error.generic");
+        error = codeOr(err, () => locale.t("common.error.generic"));
       } finally {
         loading = false;
       }

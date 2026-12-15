@@ -4,7 +4,7 @@
 import { debounced } from "../../../shared/application/debounced.svelte";
 import { createListPager } from "../../../shared/application/listPager.svelte";
 import { createApiResource } from "../../../shared/application/resource.svelte";
-import { codeOr } from "../../../shared/application/codeOr";
+import { codeOr, loadErrorOf } from "../../../shared/application/codeOr";
 import { locale } from "../../../shared/i18n/locale.svelte";
 import {
   ADMIN_MODELS_PATH, PROVIDERS_PATH, syncModels, updateModel,
@@ -31,8 +31,7 @@ export function createModelCatalog() {
 
   const providers = $derived(providerList.data ?? []);
   const models = $derived(modelList.data ?? []);
-  const loadFailure = $derived(providerList.failure ?? modelList.failure);
-  const loadError = $derived(loadFailure ? codeOr(loadFailure, () => locale.ui("Could not load data. Try again.")) : null);
+  const loadError = $derived(loadErrorOf([providerList, modelList]));
   const loaded = $derived(!providerList.loading && !modelList.loading);
   const providerName = (id: string) => providers.find((p) => p.id === id)?.name ?? id;
   const visible = $derived(sortByName(filterModels(models, search.value, providerName), sortDir));

@@ -18,6 +18,8 @@ export interface MCPSettings {
   allowed_transports: string[]; health_check_interval_sec: number;
   stdio_enabled: boolean; stdio_allowed_commands: string[]; allow_private_network: boolean;
 }
+// The on/off settings, each shown as a checkbox.
+export type FlagKey = Extract<keyof MCPSettings, "stdio_enabled" | "allow_private_network">;
 export interface SettingsResp { settings: MCPSettings; platform_fields_editable: boolean; can_manage: boolean }
 
 export type TabId = "catalog" | "servers" | "sessions" | "virtual" | "settings";

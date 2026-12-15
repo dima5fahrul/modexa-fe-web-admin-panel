@@ -1,11 +1,10 @@
 // State of P:components/LibraryManager.tsx for one kind: the list and the customers read on open, the
 // search, the add/edit form, the publish/delete confirmation and the version history. The page error is
 // set and cleared at the same moments as the prototype's `error`.
-import { codeOr } from "../../../shared/application/codeOr";
+import { codeOr, loadErrorOf } from "../../../shared/application/codeOr";
 import { debounced } from "../../../shared/application/debounced.svelte";
 import { createListPager } from "../../../shared/application/listPager.svelte";
 import { createApiResource } from "../../../shared/application/resource.svelte";
-import { ApiError } from "../../../shared/data/apiClient";
 import { parseTags } from "../../../shared/domain/tags";
 import { locale } from "../../../shared/i18n/locale.svelte";
 import {
@@ -25,7 +24,7 @@ export function createLibraryManager(kind: LibraryKind) {
   // Until the first action sets or clears it, the page error is the initial load's failure.
   let error = $state<string | null>(null);
   let initialLoad = $state(true);
-  const loadError = $derived(list.failure ? codeOr(list.failure, generic) : null);
+  const loadError = $derived(loadErrorOf(list, generic));
   function setError(v: string | null) { initialLoad = false; error = v; }
 
   let query = $state("");
@@ -118,7 +117,7 @@ export function createLibraryManager(kind: LibraryKind) {
         form = null;
         await load();
       } catch (err) {
-        formError = err instanceof ApiError ? locale.feedback(err.code) : generic();
+        formError = codeOr(err, generic);
       } finally {
         saving = false;
       }

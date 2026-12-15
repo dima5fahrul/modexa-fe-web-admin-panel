@@ -30,8 +30,9 @@ export function createSettingsTab(onError: Report, onNotice: Report) {
       const ts = form.allowed_transports;
       set("allowed_transports", ts.includes(t) ? ts.filter((x) => x !== t) : [...ts, t]);
     },
+    // Joins the request the resource started on mount (no duplicate GET).
     async mounted() {
-      await res.reload();
+      await res.reload({ joinInFlight: true });
       if (res.failure) onError(loadFailed(res.failure));
       else fetched = true;
     },

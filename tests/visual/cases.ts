@@ -1,5 +1,5 @@
 import type { Page } from '@playwright/test'
-import { shellPageFixtures } from './adminFixtures.ts'
+import { adminBase, shellPageFixtures } from './adminFixtures.ts'
 import { homeErrorFixtures, homeFixtures, homePartialFixtures } from './homeFixtures.ts'
 import { apiError, type Fixtures } from './mockApi.ts'
 import { catalogFixtures, catalogNoProvidersFixtures } from './catalogFixtures.ts'
@@ -14,7 +14,8 @@ import { providersEmptyFixtures, providersFixtures, providersTestFailFixtures } 
 import { observabilityEmptyFixtures, observabilityErrorFixtures, observabilityFixtures } from './observabilityFixtures.ts'
 import type { Lang, Persona, Theme } from './personas.ts'
 
-/** `portal` = this admin panel (name kept from the user portal's harness). */
+/** Which app a page is: `prototype` = P: (../dashboard), `portal` = this Svelte admin panel. The value
+ *  `portal` is only a name kept from the user portal's harness; it never means the user portal here. */
 export type Side = 'prototype' | 'portal'
 
 export interface VisualCase {
@@ -139,7 +140,7 @@ export const cases: VisualCase[] = [
   },
   {
     ...SHELL, name: 'shell-smart-off', path: '/models/catalog', ready: '#submenu-models',
-    overrides: { ...shellPageFixtures, 'GET /api/v1/me/config': { gateway_base_url: 'https://gateway.modexa.test', smart_routing_module: false, smart_routing: false } },
+    overrides: { ...shellPageFixtures, 'GET /api/v1/me/config': { ...(adminBase['GET /api/v1/me/config'] as object), smart_routing_module: false } },
   },
   {
     ...SHELL, name: 'shell-mobile-open', path: '/', width: 390,
@@ -153,7 +154,7 @@ export const cases: VisualCase[] = [
   { ...SHELL, name: 'module-unknown', path: '/nope', ready: '.admin-page', mask: [] },
   { ...HOME, name: 'home', full: true, overrides: homeFixtures },
   {
-    ...HOME, name: 'home-7d', overrides: homeFixtures,
+    ...HOME, name: 'home-24h', overrides: homeFixtures,
     act: async (page) => {
       await page.click('.overview-period button:nth-child(1)')
       await page.locator('.overview-period button:nth-child(1)[aria-pressed="true"]').waitFor()
@@ -291,7 +292,12 @@ export const cases: VisualCase[] = [
   { ...PROMPTS, name: 'prompt-repo-history', act: openRowModal('.admin-icon-button:first-child') },
   { ...PROMPTS, name: 'prompt-repo-delete', act: openRowModal('.admin-icon-button-danger') },
   { ...SKILLS, name: 'skill-repo-empty', overrides: libraryEmptyFixtures, ready: '.admin-table tbody td.admin-empty',
-    act: async (page) => { await page.waitForFunction(() => !document.querySelector('td.admin-empty')?.textContent?.includes('...')) },
+    // Loading and empty share the same cell (no markup tells them apart): wait until the list request
+    // has settled, then for the cell again (the empty row replaces the loading row).
+    act: async (page) => {
+      await page.waitForLoadState('networkidle')
+      await page.locator('.admin-table tbody td.admin-empty').waitFor()
+    },
   },
   { ...CATALOG, name: 'catalog-no-providers', overrides: catalogNoProvidersFixtures, ready: '.admin-page-sub a[href="/models/providers"]' },
   { ...MCP, name: 'mcp-catalog', full: true },

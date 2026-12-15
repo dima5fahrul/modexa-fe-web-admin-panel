@@ -11,7 +11,10 @@ export interface ApiResource<T> {
   // The failure itself (null when none), for pages that word errors their own way.
   readonly failure: unknown;
   readonly loading: boolean;
-  reload(): Promise<void>;
+  // When the current data arrived (null before any data).
+  readonly updatedAt: Date | null;
+  // joinInFlight: a first read on mount shares the mount's own request instead of cancelling and repeating it.
+  reload(options?: { joinInFlight?: boolean }): Promise<void>;
   mutate(next: T | null): void;
 }
 
@@ -60,9 +63,10 @@ export function createApiResource<T>(path: () => string | null): ApiResource<T> 
     },
     get failure() { return query.error ?? null; },
     get loading() { return path() === null || (query.data === undefined && query.error === null); },
-    async reload() {
+    get updatedAt() { return query.data === undefined || !query.dataUpdatedAt ? null : new Date(query.dataUpdatedAt); },
+    async reload(options) {
       if (path() === null) return;
-      await query.refetch();
+      await query.refetch({ cancelRefetch: !options?.joinInFlight });
     },
     mutate(next) {
       const p = path();

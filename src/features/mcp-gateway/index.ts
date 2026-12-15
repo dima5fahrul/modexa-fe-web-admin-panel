@@ -1,3 +1,3 @@
-// Public surface of the MCP gateway feature. McpGatewayPage is imported lazily by src/app/routes.ts.
-export { errText } from "./application/errText";
-export { healthKind } from "./domain/mcpGateway";
+// Public surface of the MCP gateway feature (P:pages/MCPGatewayPage.tsx). No other module imports from it;
+// the route loads ui/McpGatewayPage.svelte lazily.
+export {};

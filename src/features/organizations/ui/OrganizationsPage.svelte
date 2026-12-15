@@ -21,7 +21,7 @@
   <header class="admin-section-heading">
     <div><h1>{ui("Companies")}</h1><p>{ui("Company accounts, their balance and status.")}</p></div>
   </header>
-  {#if page.actionError}<div class="admin-error" role="alert">{page.actionError}</div>{/if}
+  {#if page.actionError}<div class="admin-error" role="alert">{locale.feedback(page.actionError)}</div>{/if}
   <Async loading={page.orgs.loading && !page.orgs.data} error={page.orgs.error} onRetry={page.orgs.reload} skeleton="table" empty={page.total === 0} emptyText={ui("No companies have registered yet.")}>
     <div class="admin-table-scroll">
       <table class="admin-table">

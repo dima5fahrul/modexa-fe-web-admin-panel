@@ -1,6 +1,6 @@
 // The add form of P:pages/ProvidersPage.tsx: fields, the connection test and the create call.
 // Any field change clears the last test result.
-import { ApiError } from "../../../shared/data/apiClient";
+import { codeOr } from "../../../shared/application/codeOr";
 import { locale } from "../../../shared/i18n/locale.svelte";
 import { createProvider, testConnection } from "../data/providersRepository";
 import { connectionMessage, PROVIDER_TYPES } from "../domain/providers";
@@ -13,7 +13,7 @@ export function describeFailure({ code }: Failure): string {
   return message ? locale.ui(message) : code ? locale.feedback(code) : locale.t("common.error.generic");
 }
 
-const toFailure = (err: unknown): Failure => ({ code: err instanceof ApiError ? err.code : "" });
+const toFailure = (err: unknown): Failure => ({ code: codeOr(err, () => "") });
 
 export function createAddProvider(onCreated: () => Promise<void>, beforeCreate: () => void) {
   let name = $state("");

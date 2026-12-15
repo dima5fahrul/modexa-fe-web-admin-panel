@@ -1,9 +1,9 @@
-// State of P's SessionsTab and VirtualTab. P reads both lists on every mount (sessions also whenever the
-// workspace servers change); load() is that read, and its failure goes to the page error slot.
+// State of P's SessionsTab. P reads the list on every mount and whenever the workspace servers change;
+// load() is that read, and its failure goes to the page error slot.
 import { createApiResource } from "../../../shared/application/resource.svelte";
 import { locale } from "../../../shared/i18n/locale.svelte";
-import { createVirtualMcp, MCP_SESSIONS_PATH, reconnectSession, revokeSession, VIRTUAL_MCPS_PATH } from "../data/mcpRepository";
-import type { MCPSession, VirtualMCP } from "../domain/mcpGateway";
+import { MCP_SESSIONS_PATH, reconnectSession, revokeSession } from "../data/mcpRepository";
+import type { MCPSession } from "../domain/mcpGateway";
 import { loadFailed, saveFailed } from "./mcpGateway.svelte";
 
 type Report = (m: string | null) => void;
@@ -14,9 +14,13 @@ export function createSessionsTab(onError: Report, onNotice: Report) {
   let settled = $state(false);
   let revoking = $state<MCPSession | null>(null);
   let busy = $state(false);
+  // The first read joins the request the resource already started on mount (no duplicate GET).
+  let mounted = false;
 
   async function load() {
-    await list.reload();
+    const first = !mounted;
+    mounted = true;
+    await list.reload({ joinInFlight: first });
     settled = true;
     if (list.failure) onError(loadFailed(list.failure));
   }
@@ -43,37 +47,6 @@ export function createSessionsTab(onError: Report, onNotice: Report) {
         revoking = null;
         await load();
       } catch (err) { onError(saveFailed(err)); revoking = null; } finally { busy = false; }
-    },
-  };
-}
-
-export function createVirtualTab(onError: Report) {
-  const list = createApiResource<VirtualMCP[] | null>(() => VIRTUAL_MCPS_PATH);
-  let name = $state("");
-  let members = $state<string[]>([]);
-  let busy = $state(false);
-
-  async function load() {
-    await list.reload();
-    if (list.failure) onError(loadFailed(list.failure));
-  }
-
-  return {
-    get items() { return list.data ?? []; },
-    get name() { return name; }, set name(v: string) { name = v; },
-    get members() { return members; },
-    toggle(id: string) { members = members.includes(id) ? members.filter((x) => x !== id) : [...members, id]; },
-    get busy() { return busy; },
-    load,
-    async create() {
-      busy = true;
-      onError(null);
-      try {
-        await createVirtualMcp(name, members);
-        name = "";
-        members = [];
-        await load();
-      } catch (err) { onError(saveFailed(err)); } finally { busy = false; }
     },
   };
 }

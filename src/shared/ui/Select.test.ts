@@ -232,4 +232,20 @@ describe("Select pointer selection", () => {
     expect(container.hasAttribute("aria-hidden")).toBe(false);
     outside.remove();
   });
+
+  it("keys each item's id by its option value, so filtering keeps the ids", async () => {
+    const view = render(SelectProbe, { initial: "a" });
+    await fireEvent.keyDown(screen.getByRole("combobox"), { key: "Enter" });
+    await tick();
+    const ids = () => Object.fromEntries([...document.querySelectorAll('[role="option"]')].map((o) => [o.textContent, o.getAttribute("aria-labelledby")]));
+    const before = ids();
+    expect(new Set(Object.values(before)).size).toBe(4);
+    for (const [label, id] of Object.entries(before)) {
+      expect(id).toMatch(/^radix-.+/);
+      expect(document.getElementById(id!)?.textContent).toBe(label);
+    }
+    await view.rerender({ options: [{ value: "a", label: "Alpha" }, { value: "c", label: "Gamma" }] });
+    await tick();
+    expect(ids()).toEqual({ Alpha: before.Alpha, Gamma: before.Gamma });
+  });
 });

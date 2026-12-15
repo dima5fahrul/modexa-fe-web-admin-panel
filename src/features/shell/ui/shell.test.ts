@@ -73,8 +73,10 @@ test("admin menu with Smart Routing, active sublink, breadcrumb, footers", async
 test("config 500: the shell renders without Smart Routing", async () => {
   serve({});
   const stop = await start("/models/catalog");
-  await vi.waitFor(() => expect(fetchMock).toHaveBeenCalledWith(expect.stringContaining("/api/v1/me/config"), expect.anything()));
-  await new Promise((r) => setTimeout(r, 20));
+  // Wait until the config query has settled as failed, then let the shell re-render once.
+  const { queryClient } = await import("../../../shared/application/queryClient");
+  await vi.waitFor(() => expect(queryClient.getQueryState(["api", "/api/v1/me/config"])?.status).toBe("error"));
+  await (await import("svelte")).tick();
   expect(navPaths()).toContain("/models/catalog");
   expect(navPaths()).not.toContain("/models/smart-routing");
   stop();

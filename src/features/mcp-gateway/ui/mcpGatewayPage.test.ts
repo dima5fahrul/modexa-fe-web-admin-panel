@@ -48,7 +48,8 @@ test("five tabs, Catalog first; the servers tab lists the workspace servers", as
   expect(tabs().map((t) => t.textContent)).toEqual(["Catalog", "Workspace servers", "Sessions", "Virtual MCPs", "Settings"]);
   expect(tabs()[0].getAttribute("aria-selected")).toBe("true");
   await vi.waitFor(() => expect(document.querySelector(".admin-empty")?.textContent).toBe("No catalog entries match."));
-  // Read only after the tab opens, well after the answer arrived.
+  // Deliberate fixed wait (not flaky): this is the notifyOnChangeProps regression test, so the servers
+  // answer must have arrived well before the tab first reads the resource. Do not replace it with waitFor.
   await new Promise((r) => setTimeout(r, 100));
   tabs()[1].click();
   await vi.waitFor(() => expect(document.querySelector(".admin-table tbody td")?.textContent).toContain("GitHub"));
@@ -105,5 +106,28 @@ test("sessions: empty text after a failed load; revoked rows have no actions", a
   await vi.waitFor(() => expect(document.querySelector(".admin-table tbody td")?.textContent).toBe("GitHub"));
   expect(document.querySelectorAll(".admin-actions button")).toHaveLength(0);
   expect([...document.querySelectorAll(".admin-table tbody td")].map((t) => t.textContent)[5]).toBe("-");
+  stop();
+});
+
+// P reads each list once when its tab mounts; the tab's first load() joins the resource's own mount
+// request instead of cancelling it and asking again.
+test("opening Sessions, Virtual and Settings reads each list once per mount", async () => {
+  serve({ "/api/v1/mcp-servers": [], "/api/v1/mcp-catalog": [], "/api/v1/mcp-sessions": [], "/api/v1/virtual-mcps": [],
+    "/api/v1/mcp-settings": { settings: mcpSettings, platform_fields_editable: true, can_manage: true } });
+  const stop = await start();
+  const calls = (path: string) => fetchMock.mock.calls.filter(([p]) => String(p).split("?")[0] === path).length;
+  await vi.waitFor(() => expect(calls("/api/v1/mcp-settings")).toBe(1));
+  tabs()[2].click();
+  await vi.waitFor(() => expect(calls("/api/v1/mcp-sessions")).toBe(1));
+  await new Promise((r) => setTimeout(r, 50));
+  tabs()[3].click();
+  await vi.waitFor(() => expect(calls("/api/v1/virtual-mcps")).toBe(1));
+  tabs()[4].click();
+  await vi.waitFor(() => expect(document.querySelector(".mcp-settings-grid")).not.toBeNull());
+  await new Promise((r) => setTimeout(r, 50));
+  expect(calls("/api/v1/mcp-sessions")).toBe(1);
+  expect(calls("/api/v1/virtual-mcps")).toBe(1);
+  // One read by the page on open, one by the Settings tab on its mount (as in P).
+  expect(calls("/api/v1/mcp-settings")).toBe(2);
   stop();
 });

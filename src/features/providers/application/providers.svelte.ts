@@ -2,7 +2,7 @@
 // (copy key, enable/disable, delete, edit) and the page error. Mutations go through the repository,
 // whose apiClient marks the cache stale; the list is then reloaded like the prototype's load().
 import { createApiResource } from "../../../shared/application/resource.svelte";
-import { ApiError } from "../../../shared/data/apiClient";
+import { codeOr } from "../../../shared/application/codeOr";
 import { locale } from "../../../shared/i18n/locale.svelte";
 import { deleteProvider, fetchApiKey, PROVIDERS_PATH, updateProvider } from "../data/providersRepository";
 import { editBody, type Provider } from "../domain/providers";
@@ -10,7 +10,7 @@ import { editBody, type Provider } from "../domain/providers";
 export type Confirm = { kind: "toggle" | "delete"; provider: Provider };
 
 // An ApiError's code (shown through feedback()), or the generic sentence.
-export const errorCode = (err: unknown): string => (err instanceof ApiError ? err.code : locale.t("common.error.generic"));
+const errorCode = (err: unknown): string => codeOr(err, () => locale.t("common.error.generic"));
 
 export function createProviders() {
   const list = createApiResource<Provider[] | null>(() => PROVIDERS_PATH);
@@ -61,10 +61,13 @@ export function createProviders() {
       if (!confirm) return;
       const { kind, provider } = confirm;
       confirming = true;
-      if (kind === "toggle") await act(() => updateProvider(provider.id, { status: provider.status === "active" ? "disabled" : "active" }));
-      else await act(() => deleteProvider(provider.id));
-      confirming = false;
-      confirm = null;
+      try {
+        if (kind === "toggle") await act(() => updateProvider(provider.id, { status: provider.status === "active" ? "disabled" : "active" }));
+        else await act(() => deleteProvider(provider.id));
+      } finally {
+        confirming = false;
+        confirm = null;
+      }
     },
     async copyKey(p: Provider) {
       clearError();

@@ -9,7 +9,8 @@
   import { route } from "../../../shared/routing/router";
   import { theme } from "../../../shared/theme/theme.svelte";
   import Icon from "../../../shared/ui/Icon.svelte";
-  import { createShellConfig, reloadWhenSessionChangesElsewhere, signOut, userDashboardUrl } from "../application/shell.svelte";
+  import { createMeConfig } from "../../../shared/application/meConfig.svelte";
+  import { reloadWhenSessionChangesElsewhere, signOut, userDashboardUrl } from "../application/shell.svelte";
   import { sidebar } from "../application/sidebar.svelte";
   import { adminNav, pageNameFor } from "../navigation";
   import { trapMenuFocus } from "./menuFocus";
@@ -24,7 +25,7 @@
   let menuButton = $state<HTMLButtonElement>();
   let mainContent = $state<HTMLElement>();
 
-  const config = createShellConfig();
+  const config = createMeConfig();
   const nav = $derived(adminNav(config.data?.smart_routing_module ?? false));
   const pageName = $derived.by(() => {
     const name = pageNameFor(route.pathname);

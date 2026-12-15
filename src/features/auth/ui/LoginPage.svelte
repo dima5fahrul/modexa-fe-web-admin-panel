@@ -4,7 +4,8 @@
   import AuthControls from "../../../shared/ui/AuthControls.svelte";
   import LocalizedForm from "../../../shared/ui/LocalizedForm.svelte";
   import SocialAuthButtons from "../../../shared/ui/SocialAuthButtons.svelte";
-  import { errorCode, portalUrl, signInAdmin } from "../application/auth";
+  import { codeOr } from "../../../shared/application/codeOr";
+  import { portalUrl, signInAdmin } from "../application/auth";
   import AuthStory from "./AuthStory.svelte";
   import "../../../shared/ui/styles/admin.css";
   import "../../../shared/ui/styles/LoginPage.css";
@@ -28,7 +29,7 @@
       if ((await signInAdmin(email, password, remember)) === "ok") navigate("/");
       else notAdmin = true;
     } catch (err) {
-      error = errorCode(err, locale.t("login.error.generic"));
+      error = codeOr(err, () => locale.t("login.error.generic"));
     } finally {
       loading = false;
     }

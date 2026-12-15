@@ -1,4 +1,4 @@
-// One query cache for the whole portal. Mirrors the prototype's lib/api.ts cache:
+// One query cache for the whole admin panel. Mirrors the prototype's lib/api.ts cache:
 // a few "me" paths are reused for 15 s, everything else is refetched on every mount,
 // identical concurrent GETs share one request, and every mutation marks the cache stale.
 import { QueryClient } from "@tanstack/svelte-query";

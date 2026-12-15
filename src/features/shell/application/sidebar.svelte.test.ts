@@ -50,3 +50,12 @@ test("blocked storage: the sidebar still opens and closes sections", async () =>
   sidebar.toggle("models", "/");
   expect(sidebar.isExpanded("models", "/")).toBe(false);
 });
+
+test.each(["null", "[1,2]", "42", '"text"', "{bad"])("stored expanded %s is ignored without crashing", async (raw) => {
+  localStorage.setItem("ai_gateway_sidebar_expanded", raw);
+  const sidebar = await load();
+  expect(sidebar.isExpanded("models", "/models/catalog")).toBe(true);
+  expect(sidebar.isExpanded("models", "/")).toBe(false);
+  sidebar.toggle("models", "/");
+  expect(sidebar.isExpanded("models", "/")).toBe(true);
+});

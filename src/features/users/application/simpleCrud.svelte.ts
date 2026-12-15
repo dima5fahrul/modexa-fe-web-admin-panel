@@ -1,6 +1,6 @@
 // State of P:lib/SimpleCrudPage.tsx: the list read on open, the create form and the page error.
 import type { Snippet } from "svelte";
-import { codeOr } from "../../../shared/application/codeOr";
+import { codeOr, loadErrorOf } from "../../../shared/application/codeOr";
 import { createApiResource } from "../../../shared/application/resource.svelte";
 import { locale } from "../../../shared/i18n/locale.svelte";
 
@@ -17,7 +17,7 @@ export function createSimpleCrud<T>(listPath: () => string, create: (body: Recor
   let creating = $state(false);
 
   const rows = $derived(list.data ?? []);
-  const loadError = $derived(list.failure ? codeOr(list.failure, () => locale.ui("Could not load data. Try again.")) : null);
+  const loadError = $derived(loadErrorOf(list));
 
   function setError(v: string | null) {
     initialLoad = false;

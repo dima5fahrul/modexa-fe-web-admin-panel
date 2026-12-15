@@ -1,13 +1,14 @@
 // State of P:pages/OrganizationsPage.tsx: the server page read on open, paging, the status toggle,
 // the balance modal and their errors (set and cleared at the same moments as the prototype).
+import { codeOr } from "../../../shared/application/codeOr";
 import { createApiResource } from "../../../shared/application/resource.svelte";
-import { ApiError } from "../../../shared/data/apiClient";
 import type { OrgInfo } from "../../../shared/domain/org";
 import { locale } from "../../../shared/i18n/locale.svelte";
 import { adjustOrgBalance, setOrgStatus } from "../data/organizationsRepository";
 import { orgsPath, PAGE_SIZE, validateTopup } from "../domain/organizations";
 
-const saveFailed = (err: unknown) => (err instanceof ApiError ? locale.feedback(err.code) : locale.ui("Could not save changes. Try again."));
+// The code or fallback is stored; the view words it with feedback() (switching language updates it).
+const saveFailed = (err: unknown) => codeOr(err, () => locale.ui("Could not save changes. Try again."));
 
 export function createOrganizations() {
   let offset = $state(0);

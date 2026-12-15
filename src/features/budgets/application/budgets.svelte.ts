@@ -2,7 +2,7 @@
 // paging, the delete action and the page error. Each row reads its own usage (BudgetUsageCells);
 // reload() refetches the list and every usage on screen, like the prototype's load().
 import { createListPager } from "../../../shared/application/listPager.svelte";
-import { codeOr } from "../../../shared/application/codeOr";
+import { codeOr, loadErrorOf } from "../../../shared/application/codeOr";
 import { createApiResource, refetchActivePaths } from "../../../shared/application/resource.svelte";
 import { locale } from "../../../shared/i18n/locale.svelte";
 import { BUDGETS_PATH, deleteBudget, isUsagePath, SCOPE_OPTIONS_PATH } from "../data/budgetsRepository";
@@ -22,7 +22,7 @@ export function createBudgets() {
   const budgets = $derived(list.data ?? []);
   const opts = $derived(scopeOptions.data ?? NO_OPTIONS);
   const names = $derived(targetNames(opts));
-  const loadError = $derived(list.failure ? codeOr(list.failure, () => locale.ui("Could not load data. Try again.")) : null);
+  const loadError = $derived(loadErrorOf(list));
   const pager = createListPager(() => budgets, () => "", 20);
 
   function setError(v: string | null) {

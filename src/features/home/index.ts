@@ -1,2 +1,3 @@
-// Public surface of the home feature (P:pages/HomePage.tsx): its pure rules.
-export { countBudgets, countStatuses, homeError, PERIODS, rangeFor, type Period } from "./domain/home";
+// Public surface of the home feature (P:pages/HomePage.tsx). No other module imports from it;
+// the route loads ui/HomePage.svelte lazily.
+export {};

@@ -3,7 +3,7 @@
   import { onMount } from "svelte";
   import { locale } from "../../../shared/i18n/locale.svelte";
   import LocalizedForm from "../../../shared/ui/LocalizedForm.svelte";
-  import { createVirtualTab } from "../application/sessionsTab.svelte";
+  import { createVirtualTab } from "../application/virtualTab.svelte";
   import type { MCPServer } from "../domain/mcpGateway";
 
   let { servers, onError }: { servers: MCPServer[]; onError: (m: string | null) => void } = $props();

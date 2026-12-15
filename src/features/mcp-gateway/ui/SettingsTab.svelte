@@ -4,7 +4,7 @@
   import { locale } from "../../../shared/i18n/locale.svelte";
   import LocalizedForm from "../../../shared/ui/LocalizedForm.svelte";
   import { createSettingsTab, num } from "../application/settingsTab.svelte";
-  import { splitList, type MCPSettings } from "../domain/mcpGateway";
+  import { splitList, type FlagKey } from "../domain/mcpGateway";
 
   let { canManage, onError, onNotice }: { canManage: boolean; onError: (m: string | null) => void; onNotice: (m: string | null) => void } = $props();
   const tab = createSettingsTab((m) => onError(m), (m) => onNotice(m));
@@ -30,7 +30,7 @@
     { k: "session_idle_ttl_sec", label: ui("Session idle timeout (seconds)"), min: 0, max: 86400, help: ui("0 keeps sessions open. Idle sessions reopen from the stored credential.") },
     { k: "health_check_interval_sec", label: ui("Health check interval (seconds)"), min: 0, max: 3600, help: ui("0 turns health checks off.") },
   ]);
-  const flag = (k: keyof MCPSettings, el: HTMLInputElement) => tab.set(k, el.checked as never);
+  const flag = (k: FlagKey, el: HTMLInputElement) => tab.set(k, el.checked);
 </script>
 
 {#if !tab.form}

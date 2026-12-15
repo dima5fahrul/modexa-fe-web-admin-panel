@@ -1,6 +1,6 @@
 // State of P:pages/SmartRoutingPage.tsx: the four reads on open, the settings form, the page error
 // and notice, save and re-index. reload() is the prototype's load() after an action.
-import { codeOr } from "../../../shared/application/codeOr";
+import { codeOr, loadErrorOf } from "../../../shared/application/codeOr";
 import { createApiResource, type ApiResource } from "../../../shared/application/resource.svelte";
 import { locale } from "../../../shared/i18n/locale.svelte";
 import { EMBED_LIKE, type SmartOverview, type SmartPhrase, type SmartSettings } from "../../../shared/domain/smart";
@@ -26,8 +26,7 @@ export function createSmartRouting() {
   const providers = $derived(data ? providersRes.data ?? [] : []);
   const models = $derived(data ? modelsRes.data ?? [] : []);
   const phrases = $derived(data ? phrasesRes.data ?? [] : []);
-  const failure = $derived(all.find((r) => r.failure !== null)?.failure ?? null);
-  const loadError = $derived(failure ? codeOr(failure, () => locale.ui("Could not load data. Try again.")) : null);
+  const loadError = $derived(loadErrorOf(all));
 
   // P keeps the settings of its first load (setForm(prev => prev ?? o.settings)) until a save.
   let edited = $state<SmartSettings | null>(null);

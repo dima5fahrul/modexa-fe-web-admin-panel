@@ -3,7 +3,9 @@ import { afterEach, beforeEach, expect, test, vi } from "vitest";
 // Gate of /models/smart-routing (P:pages/SmartRoutingGate.tsx), mounted through the real router.
 // The page itself is stubbed (a Svelte 5 component is a function of (anchor, props)).
 vi.mock("../../home/ui/HomePage.svelte", () => ({ default: () => {} }));
-vi.mock("./SmartRoutingView.svelte", () => ({ default: () => {} }));
+// The view stub counts its mounts, so "module on" can assert the page content really renders.
+const view = vi.hoisted(() => ({ mounts: 0 }));
+vi.mock("./SmartRoutingView.svelte", () => ({ default: () => { view.mounts++; } }));
 
 const fetchMock = vi.fn();
 const jwt = (claims: Record<string, unknown>) => `h.${btoa(JSON.stringify(claims)).replace(/=+$/, "")}.s`;
@@ -32,6 +34,7 @@ beforeEach(() => {
   vi.resetModules();
   localStorage.clear();
   fetchMock.mockReset();
+  view.mounts = 0;
   vi.stubGlobal("fetch", fetchMock);
   document.body.innerHTML = '<div id="root"></div>';
 });
@@ -71,6 +74,7 @@ test("module on: stays on the page", async () => {
   const stop = await start();
   await vi.waitFor(() => expect(document.querySelector('.app-nav a[href="/models/smart-routing"]')).not.toBeNull());
   await vi.waitFor(() => expect(document.querySelector("#main-content .skel-stack")).toBeNull());
+  await vi.waitFor(() => expect(view.mounts).toBe(1));
   expect(location.pathname).toBe("/models/smart-routing");
   stop();
 });

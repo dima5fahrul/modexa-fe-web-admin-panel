@@ -12,7 +12,7 @@
 
 <Modal open={dialog.target !== null} title={ui("Adjust balance")} onClose={dialog.close}>
   <LocalizedForm class="admin-form admin-modal-form" onsubmit={(e) => { e.preventDefault(); void dialog.submit(); }}>
-    {#if dialog.error}<div class="admin-error" role="alert">{dialog.error}</div>{/if}
+    {#if dialog.error}<div class="admin-error" role="alert">{locale.feedback(dialog.error)}</div>{/if}
     {#if dialog.target}
       <p class="admin-modal-message">{ui("{name}: current balance {balance}", { name: dialog.target.user.name, balance: formatUsd(dialog.target.user.balance_usd ?? 0, locale.intlLocale) })}</p>
     {/if}

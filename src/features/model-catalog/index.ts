@@ -1,2 +1,3 @@
-// Public surface of the model catalog feature (P:pages/ModelCatalogPage.tsx): its pure rules.
-export { filterModels, normalizeDecimalInput, parseContextWindow, parsePrice, sortByName, type CatalogModel } from "./domain/modelCatalog";
+// Public surface of the model catalog feature (P:pages/ModelCatalogPage.tsx). No other module imports from it;
+// the route loads ui/ModelCatalogPage.svelte lazily.
+export {};

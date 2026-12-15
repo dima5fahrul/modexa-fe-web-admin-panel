@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test'
 import { cases } from './cases.ts'
-import { mockApi, unmatched } from './mockApi.ts'
+import { loadFixtures, mockApi, unmatched, type Fixtures } from './mockApi.ts'
 import { prepare, type Persona } from './personas.ts'
 
 // One visual case per route, reused for its persona, fixtures and "page has content" selector.
@@ -38,12 +38,26 @@ const routes: SmokeRoute[] = [
   { path: '/models/catalog', persona: 'anon', ready: 'form', landsOn: '/login' },
 ]
 
+// Paths whose fixture answers an error status on purpose (apiError/respond with $status >= 400).
+const failingPaths = (persona: Persona, overrides: Fixtures = {}): Set<string> => {
+  const table: Fixtures = { ...loadFixtures('common'), ...loadFixtures(persona), ...overrides }
+  const failing = Object.entries(table).filter(([, v]) => typeof v === 'object' && v !== null && '$status' in v && (v as { $status: number }).$status >= 400)
+  return new Set(failing.map(([key]) => key.slice(key.indexOf(' ') + 1).split('?')[0]))
+}
+
 for (const r of routes) {
   test(`${r.persona} ${r.path}`, async ({ page }) => {
     const errors: string[] = []
     page.on('pageerror', (e) => errors.push(e.message))
-    // Error statuses the fixtures answer on purpose (a budget without usage) are logged by the browser, not the app.
-    page.on('console', (m) => { if (m.type() === 'error' && !m.text().startsWith('Failed to load resource')) errors.push(m.text()) })
+    // The browser logs "Failed to load resource" for every error status; only the fixtures that answer
+    // an error on purpose (a budget without usage, a failed summary) are expected, anything else fails.
+    const intended = failingPaths(r.persona, r.overrides)
+    const isIntended = (m: { text(): string; location(): { url: string } }) => {
+      if (!m.text().startsWith('Failed to load resource')) return false
+      const url = m.location().url
+      return url !== '' && intended.has(new URL(url).pathname)
+    }
+    page.on('console', (m) => { if (m.type() === 'error' && !isIntended(m)) errors.push(m.text()) })
     await prepare(page, { persona: r.persona, theme: 'light', lang: 'id' })
     await mockApi(page, r.persona, r.overrides)
     await page.goto(r.path)

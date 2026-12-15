@@ -9,7 +9,9 @@ const COLLAPSED_KEY = "ai_gateway_sidebar_collapsed";
 function loadExpanded(): Record<string, boolean> {
   try {
     const raw = readStorage("local", EXPANDED_KEY);
-    return raw ? JSON.parse(raw) : {};
+    const parsed: unknown = raw ? JSON.parse(raw) : null;
+    // Only a plain object is a usable map ("null", arrays and numbers are dropped).
+    return parsed && typeof parsed === "object" && !Array.isArray(parsed) ? (parsed as Record<string, boolean>) : {};
   } catch {
     return {};
   }
