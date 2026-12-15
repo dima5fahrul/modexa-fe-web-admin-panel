@@ -1,5 +1,6 @@
 import type { Page } from '@playwright/test'
 import { shellPageFixtures } from './adminFixtures.ts'
+import { homeErrorFixtures, homeFixtures, homePartialFixtures } from './homeFixtures.ts'
 import { apiError, type Fixtures } from './mockApi.ts'
 import type { Lang, Persona, Theme } from './personas.ts'
 
@@ -27,6 +28,8 @@ export interface VisualCase {
 
 // Shell (sidebar, topbar, footer). The page area is masked: Task 4 renders a placeholder there.
 const SHELL = { persona: 'admin' as const, ready: '.app-topbar', mask: ['.app-content'], overrides: shellPageFixtures }
+// Beranda: the "updated HH:MM" stamp is the wall clock on each side.
+const HOME = { persona: 'admin' as const, path: '/', ready: '.overview-kpi-value', mask: ['.overview-updated'] }
 const modelsToggle = '.app-nav-toggle[aria-controls="submenu-models"]'
 
 export const cases: VisualCase[] = [
@@ -71,6 +74,17 @@ export const cases: VisualCase[] = [
   { ...SHELL, name: 'module-edge-control', path: '/edge-control', ready: '.admin-page', mask: [] },
   { ...SHELL, name: 'module-models', path: '/models', ready: '.admin-page', mask: [] },
   { ...SHELL, name: 'module-unknown', path: '/nope', ready: '.admin-page', mask: [] },
+  { ...HOME, name: 'home', full: true, overrides: homeFixtures },
+  {
+    ...HOME, name: 'home-7d', overrides: homeFixtures,
+    act: async (page) => {
+      await page.click('.overview-period button:nth-child(1)')
+      await page.locator('.overview-period button:nth-child(1)[aria-pressed="true"]').waitFor()
+      await page.locator('.overview-refresh:not([disabled])').waitFor()
+    },
+  },
+  { ...HOME, name: 'home-partial', overrides: homePartialFixtures, ready: '.overview-inventory-unavailable' },
+  { ...HOME, name: 'home-error', overrides: homeErrorFixtures, ready: '.overview-error' },
 ]
 
 export interface Variant { width: number; theme: Theme; lang: Lang }

@@ -15,7 +15,7 @@ export const routes = {
   "/": {
     layout: AppLayout,
     hooks: { beforeLoad: (ctx) => { requireAdmin(); redirectNestedUnknown(ctx); } },
-    "/": Placeholder,
+    "/": () => import("../features/home/ui/HomePage.svelte"),
     "/models/providers": Placeholder,
     "/models/catalog": Placeholder,
     "/models/budgets-limits": Placeholder,
