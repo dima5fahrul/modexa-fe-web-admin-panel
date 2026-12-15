@@ -5,3 +5,4 @@ export const KEYS_PATH = "/api/v1/me/keys";
 export const CONFIG_PATH = "/api/v1/me/config";
 export const MODELS_PATH = "/api/v1/me/models";
 export const orgBase = (orgId: string): string => `/api/v1/org/${orgId}`;
+export const PROVIDERS_PATH = "/api/v1/providers";

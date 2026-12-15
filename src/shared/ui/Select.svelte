@@ -3,7 +3,7 @@
 </script>
 
 <script lang="ts">
-  import { tick } from "svelte";
+  import { tick, type Snippet } from "svelte";
   import type { AriaAttributes } from "svelte/elements";
   import { locale } from "../i18n/locale.svelte";
   import Icon from "./Icon.svelte";
@@ -18,7 +18,8 @@
     value: string;
     onValueChange: (value: string) => void;
     options: SelectOption[];
-    label?: string;
+    // A snippet for rich label content (the prototype passes a ReactNode, e.g. a required mark).
+    label?: string | Snippet;
     id?: string;
     name?: string;
     required?: boolean;
@@ -381,7 +382,7 @@
   {@render control()}
 {:else}
   <div class="admin-field">
-    <label id={`${triggerId}-label`} for={triggerId}>{label}</label>{@render control()}
+    <label id={`${triggerId}-label`} for={triggerId}>{#if typeof label === "function"}{@render label()}{:else}{label}{/if}</label>{@render control()}
   </div>
 {/if}
 

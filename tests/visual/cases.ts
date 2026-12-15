@@ -2,6 +2,7 @@ import type { Page } from '@playwright/test'
 import { shellPageFixtures } from './adminFixtures.ts'
 import { homeErrorFixtures, homeFixtures, homePartialFixtures } from './homeFixtures.ts'
 import { apiError, type Fixtures } from './mockApi.ts'
+import { providersEmptyFixtures, providersFixtures, providersTestFailFixtures } from './providersFixtures.ts'
 import { observabilityEmptyFixtures, observabilityErrorFixtures, observabilityFixtures } from './observabilityFixtures.ts'
 import type { Lang, Persona, Theme } from './personas.ts'
 
@@ -38,6 +39,12 @@ const loadSummary = (done: string) => async (page: Page) => {
   await page.locator('.admin-inline-form .admin-button:not([disabled])').waitFor()
 }
 const OBSERVABILITY = { persona: 'admin' as const, path: '/observability', ready: '.admin-inline-form' }
+// Model providers: the list loads on open; the add form sits above it.
+const PROVIDERS = { persona: 'admin' as const, path: '/models/providers', ready: '.admin-table tbody tr td:not([colspan])', overrides: providersFixtures }
+const openRowModal = (button: string) => async (page: Page) => {
+  await page.click(`.admin-table tbody tr:first-child ${button}`)
+  await page.locator('dialog.admin-modal[open] .admin-modal-actions').waitFor()
+}
 const modelsToggle = '.app-nav-toggle[aria-controls="submenu-models"]'
 
 export const cases: VisualCase[] = [
@@ -96,6 +103,30 @@ export const cases: VisualCase[] = [
   { ...OBSERVABILITY, name: 'observability', full: true, overrides: observabilityFixtures, act: loadSummary('.admin-summary-grid') },
   { ...OBSERVABILITY, name: 'observability-empty', overrides: observabilityEmptyFixtures, act: loadSummary('.admin-summary-grid') },
   { ...OBSERVABILITY, name: 'observability-error', overrides: observabilityErrorFixtures, act: loadSummary('[role="alert"]') },
+  { ...PROVIDERS, name: 'providers', full: true },
+  { ...PROVIDERS, name: 'providers-empty', overrides: providersEmptyFixtures, ready: '.admin-table thead',
+    // The empty tbody has no height: wait for the loading row to go instead.
+    act: async (page) => { await page.locator('.admin-table [aria-busy="true"]').waitFor({ state: 'detached' }) },
+  },
+  {
+    ...PROVIDERS, name: 'providers-add',
+    act: async (page) => {
+      await page.fill('.admin-form input:not([type])', 'Mistral')
+      await page.click('.admin-form .modexa-select-trigger')
+      await page.locator('[role="listbox"] [role="option"]').first().waitFor()
+    },
+  },
+  {
+    ...PROVIDERS, name: 'providers-test-fail', overrides: providersTestFailFixtures,
+    act: async (page) => {
+      await page.fill('.admin-form input[type="url"]', 'https://api.anthropic.com')
+      await page.fill('.admin-form input[type="password"]', 'sk-ant-test')
+      await page.click('.admin-field-row .admin-button-secondary')
+      await page.locator('.admin-form [role="status"]').waitFor()
+    },
+  },
+  { ...PROVIDERS, name: 'providers-edit', act: openRowModal('.admin-icon-actions button:nth-child(2)') },
+  { ...PROVIDERS, name: 'providers-delete', act: openRowModal('.admin-icon-button-danger') },
 ]
 
 export interface Variant { width: number; theme: Theme; lang: Lang }
