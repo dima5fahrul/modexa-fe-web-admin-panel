@@ -5,6 +5,7 @@ import { apiError, type Fixtures } from './mockApi.ts'
 import { catalogFixtures, catalogNoProvidersFixtures } from './catalogFixtures.ts'
 import { budgetsEmptyFixtures, budgetsFixtures } from './budgetsFixtures.ts'
 import { smartFixtures } from './smartFixtures.ts'
+import { usersFixtures } from './usersFixtures.ts'
 import { providersEmptyFixtures, providersFixtures, providersTestFailFixtures } from './providersFixtures.ts'
 import { observabilityEmptyFixtures, observabilityErrorFixtures, observabilityFixtures } from './observabilityFixtures.ts'
 import type { Lang, Persona, Theme } from './personas.ts'
@@ -54,6 +55,12 @@ const openRowModal = (button: string) => async (page: Page) => {
 const CATALOG = { persona: 'admin' as const, path: '/models/catalog', ready: '.admin-table tbody tr td:not([colspan])', overrides: catalogFixtures }
 // Smart Routing: overview, providers, models and phrases load on open. Panels: settings, tiers, classes, phrases, test.
 const SMART = { persona: 'admin' as const, path: '/models/smart-routing', ready: '.smart-map', overrides: smartFixtures }
+// Users: the list loads on open; the first row is a customer user with a balance button.
+const USERS = { persona: 'admin' as const, path: '/users', ready: '.admin-table tbody tr td:not([colspan])', overrides: usersFixtures }
+const openBalance = async (page: Page) => {
+  await page.click('.admin-table tbody tr:first-child .admin-button-secondary')
+  await page.locator('dialog.admin-modal[open] .admin-modal-actions').waitFor()
+}
 const openPanelModal = (panel: number, form: string) => async (page: Page) => {
   await page.locator('.smart-panel').nth(panel).locator('.smart-head .admin-button').click()
   await page.locator(`dialog.admin-modal[open] ${form} .admin-modal-actions`).waitFor()
@@ -208,6 +215,28 @@ export const cases: VisualCase[] = [
       await page.fill('.smart-test textarea', 'Design a sharded database for a global chat app.')
       await page.click('.smart-test button[type="submit"]')
       await page.locator('.smart-test-result').waitFor()
+    },
+  },
+  { ...USERS, name: 'users', full: true },
+  {
+    ...USERS, name: 'users-invite',
+    act: async (page) => {
+      await page.fill('.admin-form input[name="customer_id"]', 'cus-0009')
+      await page.fill('.admin-form input[name="email"]', 'baru@example.test')
+      await page.fill('.admin-form input[name="name"]', 'Pengguna Baru')
+      await page.click('.admin-form button[type="submit"]')
+      await page.locator('.admin-page > .admin-error').waitFor()
+      await page.locator('.admin-form button[type="submit"]:not([disabled])').waitFor()
+    },
+  },
+  { ...USERS, name: 'users-balance', act: openBalance },
+  {
+    ...USERS, name: 'users-balance-error',
+    act: async (page) => {
+      await openBalance(page)
+      await page.fill('dialog.admin-modal[open] input[type="number"]', '0')
+      await page.click('dialog.admin-modal[open] button[type="submit"]')
+      await page.locator('dialog.admin-modal[open] .admin-error').waitFor()
     },
   },
   { ...CATALOG, name: 'catalog-no-providers', overrides: catalogNoProvidersFixtures, ready: '.admin-page-sub a[href="/models/providers"]' },
