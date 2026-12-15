@@ -20,7 +20,7 @@ export const routes = {
     "/models/providers": () => import("../features/providers/ui/ProvidersPage.svelte"),
     "/models/catalog": () => import("../features/model-catalog/ui/ModelCatalogPage.svelte"),
     "/models/budgets-limits": () => import("../features/budgets/ui/BudgetsPage.svelte"),
-    "/models/smart-routing": Placeholder,
+    "/models/smart-routing": () => import("../features/smart-routing/ui/SmartRoutingPage.svelte"),
     "/models/routing-rules": toHome,
     "/models/complexity-router": toHome,
     "/models/pricing-overrides": toHome,

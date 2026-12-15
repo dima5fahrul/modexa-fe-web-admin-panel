@@ -4,6 +4,7 @@ import { homeErrorFixtures, homeFixtures, homePartialFixtures } from './homeFixt
 import { apiError, type Fixtures } from './mockApi.ts'
 import { catalogFixtures, catalogNoProvidersFixtures } from './catalogFixtures.ts'
 import { budgetsEmptyFixtures, budgetsFixtures } from './budgetsFixtures.ts'
+import { smartFixtures } from './smartFixtures.ts'
 import { providersEmptyFixtures, providersFixtures, providersTestFailFixtures } from './providersFixtures.ts'
 import { observabilityEmptyFixtures, observabilityErrorFixtures, observabilityFixtures } from './observabilityFixtures.ts'
 import type { Lang, Persona, Theme } from './personas.ts'
@@ -51,6 +52,12 @@ const openRowModal = (button: string) => async (page: Page) => {
 }
 // Model catalog: providers and models load on open; 24 models fill a page 2.
 const CATALOG = { persona: 'admin' as const, path: '/models/catalog', ready: '.admin-table tbody tr td:not([colspan])', overrides: catalogFixtures }
+// Smart Routing: overview, providers, models and phrases load on open. Panels: settings, tiers, classes, phrases, test.
+const SMART = { persona: 'admin' as const, path: '/models/smart-routing', ready: '.smart-map', overrides: smartFixtures }
+const openPanelModal = (panel: number, form: string) => async (page: Page) => {
+  await page.locator('.smart-panel').nth(panel).locator('.smart-head .admin-button').click()
+  await page.locator(`dialog.admin-modal[open] ${form} .admin-modal-actions`).waitFor()
+}
 const modelsToggle = '.app-nav-toggle[aria-controls="submenu-models"]'
 
 export const cases: VisualCase[] = [
@@ -183,6 +190,25 @@ export const cases: VisualCase[] = [
   },
   { ...BUDGETS, name: 'budgets-empty', overrides: budgetsEmptyFixtures, ready: '.admin-table thead',
     act: async (page) => { await page.locator('.msel-trigger').waitFor() },
+  },
+  { ...SMART, name: 'smart-admin', full: true },
+  { ...SMART, name: 'smart-admin-tier-modal', act: openPanelModal(1, '.admin-modal-form') },
+  { ...SMART, name: 'smart-admin-class-modal', act: openPanelModal(2, '.smart-modal-form') },
+  {
+    ...SMART, name: 'smart-admin-reindex',
+    act: async (page) => {
+      await page.locator('.smart-panel .smart-actions button[type="submit"]').first().click()
+      await page.locator('.smart-notice').waitFor()
+      await page.locator('.smart-panel .smart-actions button[type="submit"]:not([disabled])').first().waitFor()
+    },
+  },
+  {
+    ...SMART, name: 'smart-admin-test',
+    act: async (page) => {
+      await page.fill('.smart-test textarea', 'Design a sharded database for a global chat app.')
+      await page.click('.smart-test button[type="submit"]')
+      await page.locator('.smart-test-result').waitFor()
+    },
   },
   { ...CATALOG, name: 'catalog-no-providers', overrides: catalogNoProvidersFixtures, ready: '.admin-page-sub a[href="/models/providers"]' },
 ]
