@@ -6,6 +6,7 @@ import { catalogFixtures, catalogNoProvidersFixtures } from './catalogFixtures.t
 import { budgetsEmptyFixtures, budgetsFixtures } from './budgetsFixtures.ts'
 import { smartFixtures } from './smartFixtures.ts'
 import { usersFixtures } from './usersFixtures.ts'
+import { organizationsFixtures } from './organizationsFixtures.ts'
 import { providersEmptyFixtures, providersFixtures, providersTestFailFixtures } from './providersFixtures.ts'
 import { observabilityEmptyFixtures, observabilityErrorFixtures, observabilityFixtures } from './observabilityFixtures.ts'
 import type { Lang, Persona, Theme } from './personas.ts'
@@ -57,6 +58,13 @@ const CATALOG = { persona: 'admin' as const, path: '/models/catalog', ready: '.a
 const SMART = { persona: 'admin' as const, path: '/models/smart-routing', ready: '.smart-map', overrides: smartFixtures }
 // Users: the list loads on open; the first row is a customer user with a balance button.
 const USERS = { persona: 'admin' as const, path: '/users', ready: '.admin-table tbody tr td:not([colspan])', overrides: usersFixtures }
+// Companies: one server page (limit 20) loads on open; 22 companies give a page 2 at offset 20.
+const ORGS = { persona: 'admin' as const, path: '/organizations', ready: '.admin-table tbody tr td', overrides: organizationsFixtures }
+const orgsPage2 = async (page: Page) => {
+  await page.click('.admin-page > .admin-modal-actions .admin-button:last-child')
+  await page.locator('.admin-table tbody tr:nth-child(2)').waitFor()
+  await page.locator('.admin-table tbody tr:nth-child(3)').waitFor({ state: 'detached' })
+}
 const openBalance = async (page: Page) => {
   await page.click('.admin-table tbody tr:first-child .admin-button-secondary')
   await page.locator('dialog.admin-modal[open] .admin-modal-actions').waitFor()
@@ -217,6 +225,10 @@ export const cases: VisualCase[] = [
       await page.locator('.smart-test-result').waitFor()
     },
   },
+  { ...ORGS, name: 'organizations', full: true },
+  { ...ORGS, name: 'organizations-page2', act: orgsPage2 },
+  { ...ORGS, name: 'organizations-balance', act: openRowModal('.admin-button-secondary') },
+  { ...ORGS, name: 'organizations-toggle', act: openRowModal('.admin-button-danger') },
   { ...USERS, name: 'users', full: true },
   {
     ...USERS, name: 'users-invite',
