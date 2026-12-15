@@ -7,6 +7,7 @@ import { budgetsEmptyFixtures, budgetsFixtures } from './budgetsFixtures.ts'
 import { smartFixtures } from './smartFixtures.ts'
 import { usersFixtures } from './usersFixtures.ts'
 import { organizationsFixtures } from './organizationsFixtures.ts'
+import { libraryEmptyFixtures, libraryFixtures } from './libraryFixtures.ts'
 import { providersEmptyFixtures, providersFixtures, providersTestFailFixtures } from './providersFixtures.ts'
 import { observabilityEmptyFixtures, observabilityErrorFixtures, observabilityFixtures } from './observabilityFixtures.ts'
 import type { Lang, Persona, Theme } from './personas.ts'
@@ -60,6 +61,14 @@ const SMART = { persona: 'admin' as const, path: '/models/smart-routing', ready:
 const USERS = { persona: 'admin' as const, path: '/users', ready: '.admin-table tbody tr td:not([colspan])', overrides: usersFixtures }
 // Companies: one server page (limit 20) loads on open; 22 companies give a page 2 at offset 20.
 const ORGS = { persona: 'admin' as const, path: '/organizations', ready: '.admin-table tbody tr td', overrides: organizationsFixtures }
+// Prompt and Skill Library: the list and the customers (scope names) load on open.
+const PROMPTS = { persona: 'admin' as const, path: '/prompt-repository', ready: '.admin-table tbody tr td:not([colspan])', overrides: libraryFixtures }
+const SKILLS = { ...PROMPTS, path: '/skills-repository' }
+const openAddPrompt = async (page: Page) => {
+  await page.click('.library-toolbar .admin-button')
+  await page.locator('dialog.admin-modal[open] .modexa-select-trigger').click()
+  await page.locator('[role="listbox"] [role="option"]').nth(2).waitFor()
+}
 const orgsPage2 = async (page: Page) => {
   await page.click('.admin-page > .admin-modal-actions .admin-button:last-child')
   await page.locator('.admin-table tbody tr:nth-child(2)').waitFor()
@@ -250,6 +259,14 @@ export const cases: VisualCase[] = [
       await page.click('dialog.admin-modal[open] button[type="submit"]')
       await page.locator('dialog.admin-modal[open] .admin-error').waitFor()
     },
+  },
+  { ...PROMPTS, name: 'prompt-repo', full: true },
+  { ...SKILLS, name: 'skill-repo', full: true },
+  { ...PROMPTS, name: 'prompt-repo-form', act: openAddPrompt },
+  { ...PROMPTS, name: 'prompt-repo-history', act: openRowModal('.admin-icon-button:first-child') },
+  { ...PROMPTS, name: 'prompt-repo-delete', act: openRowModal('.admin-icon-button-danger') },
+  { ...SKILLS, name: 'skill-repo-empty', overrides: libraryEmptyFixtures, ready: '.admin-table tbody td.admin-empty',
+    act: async (page) => { await page.waitForFunction(() => !document.querySelector('td.admin-empty')?.textContent?.includes('...')) },
   },
   { ...CATALOG, name: 'catalog-no-providers', overrides: catalogNoProvidersFixtures, ready: '.admin-page-sub a[href="/models/providers"]' },
 ]

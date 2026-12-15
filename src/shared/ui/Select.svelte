@@ -38,6 +38,11 @@
   const emptyOption = `${uid}-empty`;
   // Filled by IdSource (first in the markup) so the id comes right after the trigger's.
   let contentUid = $state("");
+  // One generated id per item text, like Radix's ItemText useId() (taken when the list opens).
+  let itemUids = $state<string[]>([]);
+  // Static style Radix injects to hide the viewport scrollbar. The closing tag is split so vite-plugin-svelte's
+  // dev HMR rule (" *{}" inserted before the file's last closing style tag) does not land in it.
+  const VIEWPORT_STYLE = "<style>[data-radix-select-viewport]{scrollbar-width:none;-ms-overflow-style:none;-webkit-overflow-scrolling:touch;}[data-radix-select-viewport]::-webkit-scrollbar{display:none}<" + "/style>";
   const contentId = $derived(`radix-${contentUid}`);
 
   let wrapper = $state<HTMLSpanElement | null>(null);
@@ -403,9 +408,10 @@
       onkeydown={onContentKeydown}
     >
       <!-- eslint-disable-next-line svelte/no-at-html-tags -- static style Radix injects to hide the viewport scrollbar -->
-      {@html "<style>[data-radix-select-viewport]{scrollbar-width:none;-ms-overflow-style:none;-webkit-overflow-scrolling:touch;}[data-radix-select-viewport]::-webkit-scrollbar{display:none}</style>"}{#if canScrollUp}<div aria-hidden="true" class="modexa-select-scroll modexa-select-scroll-up" style="flex-shrink: 0;" onpointerdown={() => startAutoScroll(-1)} onpointermove={() => scrollButtonMove(-1)} onpointerleave={stopAutoScroll}><Icon name="chevron" size={16} /></div>{/if}<div bind:this={viewport} data-radix-select-viewport="" role="presentation" class="modexa-select-viewport" style="position: relative; flex: 1 1 0%; overflow: hidden auto;">
+      {@html VIEWPORT_STYLE}{#if canScrollUp}<div aria-hidden="true" class="modexa-select-scroll modexa-select-scroll-up" style="flex-shrink: 0;" onpointerdown={() => startAutoScroll(-1)} onpointermove={() => scrollButtonMove(-1)} onpointerleave={stopAutoScroll}><Icon name="chevron" size={16} /></div>{/if}<div bind:this={viewport} data-radix-select-viewport="" role="presentation" class="modexa-select-viewport" style="position: relative; flex: 1 1 0%; overflow: hidden auto;">
         {#each options as option, index (option.value)}
-          {@const textId = `radix-${uid}-item-${index}`}
+          <IdSource bind:id={itemUids[index]} />
+          {@const textId = `radix-${itemUids[index] ?? ""}`}
           {@const checked = (option.value || emptyOption) === value}
           <!-- svelte-ignore a11y_click_events_have_key_events -->
           <div
