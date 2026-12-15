@@ -7,6 +7,9 @@
   import type { TabId } from "../domain/mcpGateway";
   import CatalogTab from "./CatalogTab.svelte";
   import ServersTab from "./ServersTab.svelte";
+  import SessionsTab from "./SessionsTab.svelte";
+  import SettingsTab from "./SettingsTab.svelte";
+  import VirtualTab from "./VirtualTab.svelte";
   import "../../../shared/ui/styles/admin.css";
   import "../../../shared/ui/styles/mcp.css";
 
@@ -35,6 +38,8 @@
   </div>
   {#if page.tab === "catalog"}<CatalogTab canManage={page.canManage} onAdded={page.onAdded} onError={page.setError} />{/if}
   {#if page.tab === "servers"}<ServersTab servers={page.servers} canManage={page.canManage} reload={page.loadServers} onError={page.setError} onNotice={page.setNotice} />{/if}
-  <!-- Sessions, Virtual MCPs and Settings panels: Task 17. -->
+  {#if page.tab === "sessions"}<SessionsTab servers={page.servers} onError={page.setError} onNotice={page.setNotice} />{/if}
+  {#if page.tab === "virtual"}<VirtualTab servers={page.servers} onError={page.setError} />{/if}
+  {#if page.tab === "settings"}<SettingsTab canManage={page.canManage} onError={page.setError} onNotice={page.setNotice} />{/if}
 </div>
 {@render children?.()}

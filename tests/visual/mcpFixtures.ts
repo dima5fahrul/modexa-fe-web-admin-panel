@@ -43,10 +43,37 @@ const settings = {
   platform_fields_editable: true, can_manage: true,
 }
 
+const session = (n: number, over: Record<string, unknown>) => ({
+  id: `ses-${n}`, mcp_server_id: 'srv-1', upstream_session_id: `up-${n}`, connected_at: '2026-11-30T10:00:00Z', server_name: 'GitHub', user_id: `usr-${n}`, user_email: `user${n}@acme.test`,
+  status: 'connected', live: true, call_count: 12, last_used_at: '2026-12-01T02:05:00Z', last_error: '',
+  credential_keys: ['Authorization', 'X-Org'], ...over,
+})
+const sessions = [
+  session(1, {}),
+  session(2, { mcp_server_id: 'srv-3', server_name: 'Weather', status: 'error', live: false, call_count: 0, last_used_at: null,
+    last_error: 'upstream returned 401', credential_keys: [] }),
+  session(3, { status: 'revoked', live: false, call_count: 4, last_used_at: '2026-11-20T09:30:00Z', credential_keys: ['Authorization'] }),
+]
+const virtualMcps = [
+  { id: 'vm-1', name: 'Dev tools', member_server_ids: ['srv-1', 'srv-3'], created_at: '2026-11-28T08:15:00Z' },
+  { id: 'vm-2', name: 'Files only', member_server_ids: ['srv-2'], created_at: '2026-12-02T14:40:00Z' },
+]
+
 export const mcpFixtures: Fixtures = {
   ...adminBase,
   'GET /api/v1/mcp-catalog': catalog,
   'GET /api/v1/mcp-servers': servers,
   'GET /api/v1/mcp-settings': settings,
   'GET /api/v1/mcp-servers/srv-1/tools': tools,
+  'GET /api/v1/mcp-sessions': sessions,
+  'GET /api/v1/virtual-mcps': virtualMcps,
+}
+
+export const mcpReadonlyFixtures: Fixtures = {
+  ...mcpFixtures,
+  'GET /api/v1/mcp-settings': {
+    ...settings,
+    settings: { ...settings.settings, stdio_enabled: true, stdio_allowed_commands: ['npx', 'uvx'] },
+    platform_fields_editable: false, can_manage: false,
+  },
 }

@@ -39,3 +39,14 @@ export const splitList = (v: string): string[] => v.split(",").map((x) => x.trim
 // Only the filled-in values are sent.
 export const filled = (vals: Record<string, string>): Record<string, string> =>
   Object.fromEntries(Object.entries(vals).filter(([, v]) => v));
+
+export interface MCPSession {
+  id: string; mcp_server_id: string; server_name: string; user_id: string; user_email: string; status: string;
+  upstream_session_id: string; credential_keys: string[]; connected_at: string; last_used_at: string | null;
+  call_count: number; last_error: string; live: boolean;
+}
+export interface VirtualMCP { id: string; name: string; member_server_ids: string[]; created_at: string }
+
+// P's session badge class by status.
+export const sessionBadge = (st: string): string =>
+  st === "connected" ? "admin-badge-active" : st === "revoked" || st === "error" ? "admin-badge-disabled" : "";

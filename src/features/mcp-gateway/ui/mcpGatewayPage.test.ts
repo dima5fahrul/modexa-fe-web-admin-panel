@@ -65,3 +65,45 @@ test("a servers load failure fills the page error; null lists are empty", async 
   expect(document.querySelector(".mcp-toolbar .admin-button")).toBeNull();
   stop();
 });
+
+const mcpSettings = { tool_call_timeout_sec: 30, max_concurrent_sessions: 10, session_idle_ttl_sec: 900, allowed_transports: ["http"],
+  health_check_interval_sec: 300, stdio_enabled: false, stdio_allowed_commands: ["npx"], allow_private_network: false };
+const typeInto = (el: HTMLInputElement, v: string) => { el.value = v; el.dispatchEvent(new Event("input", { bubbles: true })); };
+
+test("settings inputs rewrite the DOM like P's controlled inputs", async () => {
+  serve({ "/api/v1/mcp-servers": [], "/api/v1/mcp-catalog": [],
+    "/api/v1/mcp-settings": { settings: mcpSettings, platform_fields_editable: true, can_manage: true } });
+  const stop = await start();
+  tabs()[4].click();
+  await vi.waitFor(() => expect(document.querySelector(".mcp-settings-grid")).not.toBeNull());
+  const timeout = document.querySelector<HTMLInputElement>('.mcp-settings-grid input[type="number"]')!;
+  typeInto(timeout, "");
+  expect(timeout.value).toBe("0");
+  typeInto(timeout, "45");
+  expect(timeout.value).toBe("45");
+  const allow = [...document.querySelectorAll<HTMLInputElement>("fieldset input:not([type])")][0];
+  typeInto(allow, "npx,");
+  expect(allow.value).toBe("npx");
+  typeInto(allow, "npx, uvx");
+  expect(allow.value).toBe("npx, uvx");
+  stop();
+});
+
+test("sessions: empty text after a failed load; revoked rows have no actions", async () => {
+  serve({ "/api/v1/mcp-servers": [], "/api/v1/mcp-catalog": [], "/api/v1/mcp-settings": { can_manage: true } });
+  let stop = await start();
+  tabs()[2].click();
+  await vi.waitFor(() => expect(document.querySelector(".admin-empty")?.textContent).toBe("No sessions yet. Connect to a server first."));
+  expect(document.querySelector(".admin-page > .admin-error")?.textContent).toMatch(/: boom$/);
+  stop();
+  vi.resetModules();
+  document.body.innerHTML = '<div id="root"></div>';
+  const ses = { id: "s1", server_name: "GitHub", user_email: "a@b", status: "revoked", live: false, call_count: 1, last_used_at: null, last_error: "", credential_keys: [] };
+  serve({ "/api/v1/mcp-servers": [], "/api/v1/mcp-catalog": [], "/api/v1/mcp-settings": { can_manage: true }, "/api/v1/mcp-sessions": [ses] });
+  stop = await start();
+  tabs()[2].click();
+  await vi.waitFor(() => expect(document.querySelector(".admin-table tbody td")?.textContent).toBe("GitHub"));
+  expect(document.querySelectorAll(".admin-actions button")).toHaveLength(0);
+  expect([...document.querySelectorAll(".admin-table tbody td")].map((t) => t.textContent)[5]).toBe("-");
+  stop();
+});

@@ -8,7 +8,7 @@ import { smartFixtures } from './smartFixtures.ts'
 import { usersFixtures } from './usersFixtures.ts'
 import { organizationsFixtures } from './organizationsFixtures.ts'
 import { settingsErrorFixtures, settingsFixtures, settingsSavedFixtures } from './settingsFixtures.ts'
-import { mcpFixtures } from './mcpFixtures.ts'
+import { mcpFixtures, mcpReadonlyFixtures } from './mcpFixtures.ts'
 import { libraryEmptyFixtures, libraryFixtures } from './libraryFixtures.ts'
 import { providersEmptyFixtures, providersFixtures, providersTestFailFixtures } from './providersFixtures.ts'
 import { observabilityEmptyFixtures, observabilityErrorFixtures, observabilityFixtures } from './observabilityFixtures.ts'
@@ -69,7 +69,7 @@ const SETTINGS = { persona: 'admin' as const, path: '/settings', ready: '.admin-
 const saveSettings = (done: string) => async (page: Page) => {
   await page.fill('.admin-form label:nth-of-type(2) input', 'Asia/Makassar')
   await page.click('.admin-form button[type="submit"]')
-  await page.locator(done).waitFor()
+  await page.locator(done).first().waitFor()
   await page.locator('.admin-form button[type="submit"]:not([disabled])').waitFor()
 }
 const PROMPTS = { persona: 'admin' as const, path: '/prompt-repository', ready: '.admin-table tbody tr td:not([colspan])', overrides: libraryFixtures }
@@ -102,6 +102,10 @@ const mcpServerModal = (button: number, done: string) => async (page: Page) => {
   await mcpServersTab(page)
   await page.click(`.admin-table tbody tr:first-child .admin-actions .admin-button:nth-child(${button})`)
   await page.locator(`dialog.admin-modal[open] ${done}`).waitFor()
+}
+const mcpTab = (n: number, done: string) => async (page: Page) => {
+  await page.click(`.mcp-tab:nth-child(${n})`)
+  await page.locator(done).first().waitFor()
 }
 const modelsToggle = '.app-nav-toggle[aria-controls="submenu-models"]'
 
@@ -310,6 +314,17 @@ export const cases: VisualCase[] = [
     },
   },
   { ...MCP, name: 'mcp-filter', act: mcpServerModal(4, '.admin-modal-actions') },
+  { ...MCP, name: 'mcp-sessions', full: true, act: mcpTab(3, '.admin-table tbody tr td') },
+  {
+    ...MCP, name: 'mcp-sessions-revoke', act: async (page) => {
+      await mcpTab(3, '.admin-table tbody tr td')(page)
+      await page.click('.admin-table tbody tr:first-child .admin-button-danger')
+      await page.locator('dialog[open] .admin-button-danger').waitFor()
+    },
+  },
+  { ...MCP, name: 'mcp-virtual', act: mcpTab(4, '.admin-table tbody tr td') },
+  { ...MCP, name: 'mcp-settings', act: mcpTab(5, '.mcp-settings-grid') },
+  { ...MCP, name: 'mcp-settings-readonly', overrides: mcpReadonlyFixtures, act: mcpTab(5, '.mcp-settings-grid') },
   { ...SETTINGS, name: 'settings', full: true },
   { ...SETTINGS, name: 'settings-saved', overrides: settingsSavedFixtures, act: saveSettings('.admin-page > .admin-success') },
   { ...SETTINGS, name: 'settings-error', overrides: settingsErrorFixtures, act: saveSettings('.admin-page > .admin-error') },
