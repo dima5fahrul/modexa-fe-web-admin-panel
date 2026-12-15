@@ -89,7 +89,7 @@
       <div class="overview-error" role="alert">
         <Icon name="activity" size={18} />
         <span>{locale.feedback(summaryError)}</span>
-        <a href={p("/observability" as Parameters<typeof p>[0])}>{t("home.metrics.openObservability")}</a>
+        <a href={p("/observability")}>{t("home.metrics.openObservability")}</a>
       </div>
     {/if}
 

@@ -2,6 +2,7 @@ import type { Page } from '@playwright/test'
 import { shellPageFixtures } from './adminFixtures.ts'
 import { homeErrorFixtures, homeFixtures, homePartialFixtures } from './homeFixtures.ts'
 import { apiError, type Fixtures } from './mockApi.ts'
+import { observabilityEmptyFixtures, observabilityErrorFixtures, observabilityFixtures } from './observabilityFixtures.ts'
 import type { Lang, Persona, Theme } from './personas.ts'
 
 /** `portal` = this admin panel (name kept from the user portal's harness). */
@@ -30,6 +31,13 @@ export interface VisualCase {
 const SHELL = { persona: 'admin' as const, ready: '.app-topbar', mask: ['.app-content'], overrides: shellPageFixtures }
 // Beranda: the "updated HH:MM" stamp is the wall clock on each side.
 const HOME = { persona: 'admin' as const, path: '/', ready: '.overview-kpi-value', mask: ['.overview-updated'] }
+// Observability loads only on "Muat ringkasan". The frozen clock makes the default range identical on both sides.
+const loadSummary = (done: string) => async (page: Page) => {
+  await page.click('.admin-inline-form .admin-button')
+  await page.locator(done).first().waitFor()
+  await page.locator('.admin-inline-form .admin-button:not([disabled])').waitFor()
+}
+const OBSERVABILITY = { persona: 'admin' as const, path: '/observability', ready: '.admin-inline-form' }
 const modelsToggle = '.app-nav-toggle[aria-controls="submenu-models"]'
 
 export const cases: VisualCase[] = [
@@ -85,6 +93,9 @@ export const cases: VisualCase[] = [
   },
   { ...HOME, name: 'home-partial', overrides: homePartialFixtures, ready: '.overview-inventory-unavailable' },
   { ...HOME, name: 'home-error', overrides: homeErrorFixtures, ready: '.overview-error' },
+  { ...OBSERVABILITY, name: 'observability', full: true, overrides: observabilityFixtures, act: loadSummary('.admin-summary-grid') },
+  { ...OBSERVABILITY, name: 'observability-empty', overrides: observabilityEmptyFixtures, act: loadSummary('.admin-summary-grid') },
+  { ...OBSERVABILITY, name: 'observability-error', overrides: observabilityErrorFixtures, act: loadSummary('[role="alert"]') },
 ]
 
 export interface Variant { width: number; theme: Theme; lang: Lang }
