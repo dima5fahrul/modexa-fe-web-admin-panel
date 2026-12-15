@@ -1,16 +1,36 @@
 import type { Routes } from "sv-router";
 import { AppLayout } from "../features/shell";
-import { requireAdmin } from "../shared/routing/guards";
+import { redirectHome, redirectNestedUnknown, requireAdmin } from "../shared/routing/guards";
 import Placeholder from "./Placeholder.svelte";
 
-// Temporary routes: the admin pages arrive in later tasks. Every signed-in path renders the shell
-// with a placeholder until then. The shell (AppLayout) stays in the entry bundle like in the prototype.
+// Counterpart of the prototype's <Navigate to="/" replace /> routes.
+// sv-router only allows a component on a wildcard key, so the redirect lives on the group hook.
+const toHome = { hooks: { beforeLoad: redirectHome }, "/": Placeholder, "*": Placeholder };
+
+// Pages still to be ported keep an explicit Placeholder route until their own task replaces it.
+// Single-segment pages (/observability, /users, ...) fall to the "*slug" ModulePage until then.
+// The shell (AppLayout) stays in the entry bundle like in the prototype.
 export const routes = {
   "/login": () => import("../features/auth/ui/LoginPage.svelte"),
   "/": {
     layout: AppLayout,
-    hooks: { beforeLoad: requireAdmin },
+    hooks: { beforeLoad: (ctx) => { requireAdmin(); redirectNestedUnknown(ctx); } },
     "/": Placeholder,
-    "*": Placeholder,
+    "/models/providers": Placeholder,
+    "/models/catalog": Placeholder,
+    "/models/budgets-limits": Placeholder,
+    "/models/smart-routing": Placeholder,
+    "/models/routing-rules": toHome,
+    "/models/complexity-router": toHome,
+    "/models/pricing-overrides": toHome,
+    "/governance": toHome, // and /governance/* through the group's wildcard
+    "/plugins": toHome,
+    "/adaptive-routing": toHome,
+    "/webhooks": toHome,
+    "/guardrails": toHome,
+    "/alerting": toHome,
+    // The prototype's ":slug" route. A wildcard (not "/:slug") so it stays a fallback and never outranks
+    // the top-level /login. Paths with more than one segment are sent to / by the group hook.
+    "*slug": () => import("../features/modules/ui/ModulePage.svelte"),
   },
 } satisfies Routes;

@@ -121,3 +121,7 @@ export const modules: ModuleInfo[] = [
     phase: "Fase 3",
   },
 ];
+
+export function moduleFor(slug: string): ModuleInfo | undefined {
+  return modules.find((m) => m.slug === slug);
+}

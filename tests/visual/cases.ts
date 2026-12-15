@@ -68,6 +68,9 @@ export const cases: VisualCase[] = [
       await page.locator('.app-sidebar.open').waitFor()
     },
   },
+  { ...SHELL, name: 'module-edge-control', path: '/edge-control', ready: '.admin-page', mask: [] },
+  { ...SHELL, name: 'module-models', path: '/models', ready: '.admin-page', mask: [] },
+  { ...SHELL, name: 'module-unknown', path: '/nope', ready: '.admin-page', mask: [] },
 ]
 
 export interface Variant { width: number; theme: Theme; lang: Lang }
