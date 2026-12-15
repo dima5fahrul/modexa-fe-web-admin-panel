@@ -18,7 +18,7 @@ export const routes = {
     "/": () => import("../features/home/ui/HomePage.svelte"),
     "/observability": () => import("../features/observability/ui/ObservabilityPage.svelte"),
     "/models/providers": () => import("../features/providers/ui/ProvidersPage.svelte"),
-    "/models/catalog": Placeholder,
+    "/models/catalog": () => import("../features/model-catalog/ui/ModelCatalogPage.svelte"),
     "/models/budgets-limits": Placeholder,
     "/models/smart-routing": Placeholder,
     "/models/routing-rules": toHome,

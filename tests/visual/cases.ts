@@ -2,6 +2,7 @@ import type { Page } from '@playwright/test'
 import { shellPageFixtures } from './adminFixtures.ts'
 import { homeErrorFixtures, homeFixtures, homePartialFixtures } from './homeFixtures.ts'
 import { apiError, type Fixtures } from './mockApi.ts'
+import { catalogFixtures, catalogNoProvidersFixtures } from './catalogFixtures.ts'
 import { providersEmptyFixtures, providersFixtures, providersTestFailFixtures } from './providersFixtures.ts'
 import { observabilityEmptyFixtures, observabilityErrorFixtures, observabilityFixtures } from './observabilityFixtures.ts'
 import type { Lang, Persona, Theme } from './personas.ts'
@@ -45,6 +46,8 @@ const openRowModal = (button: string) => async (page: Page) => {
   await page.click(`.admin-table tbody tr:first-child ${button}`)
   await page.locator('dialog.admin-modal[open] .admin-modal-actions').waitFor()
 }
+// Model catalog: providers and models load on open; 24 models fill a page 2.
+const CATALOG = { persona: 'admin' as const, path: '/models/catalog', ready: '.admin-table tbody tr td:not([colspan])', overrides: catalogFixtures }
 const modelsToggle = '.app-nav-toggle[aria-controls="submenu-models"]'
 
 export const cases: VisualCase[] = [
@@ -127,6 +130,32 @@ export const cases: VisualCase[] = [
   },
   { ...PROVIDERS, name: 'providers-edit', act: openRowModal('.admin-icon-actions button:nth-child(2)') },
   { ...PROVIDERS, name: 'providers-delete', act: openRowModal('.admin-icon-button-danger') },
+  { ...CATALOG, name: 'catalog', full: true },
+  {
+    ...CATALOG, name: 'catalog-search',
+    act: async (page) => {
+      // "Model 2", "Model 20" to "Model 24": six rows once the debounced search applies.
+      await page.fill('input[type="search"]', 'Model 2')
+      await page.locator('.admin-table tbody tr:nth-child(7)').waitFor({ state: 'detached' })
+    },
+  },
+  {
+    ...CATALOG, name: 'catalog-page2',
+    act: async (page) => {
+      await page.locator('.pager-btn', { hasText: /^2$/ }).click()
+      await page.locator('.admin-table tbody tr:nth-child(5)').waitFor({ state: 'detached' })
+    },
+  },
+  { ...CATALOG, name: 'catalog-edit', act: openRowModal('.admin-button-secondary') },
+  {
+    ...CATALOG, name: 'catalog-sync',
+    act: async (page) => {
+      await page.click('.admin-inline-form .admin-button')
+      await page.locator('details summary').first().waitFor()
+      await page.locator('.admin-inline-form .admin-button:not([disabled])').waitFor()
+    },
+  },
+  { ...CATALOG, name: 'catalog-no-providers', overrides: catalogNoProvidersFixtures, ready: '.admin-page-sub a[href="/models/providers"]' },
 ]
 
 export interface Variant { width: number; theme: Theme; lang: Lang }

@@ -19,7 +19,8 @@ async function start(url: string) {
   const { bootstrap } = await import("../../../app/bootstrap");
   const { unmount } = await import("svelte");
   const app = bootstrap(document.getElementById("root")!);
-  await vi.waitFor(() => expect(document.querySelector(".app-nav")).not.toBeNull());
+  // The lazy page chunk (/models/catalog is a real page now) can take a while on a cold, busy run.
+  await vi.waitFor(() => expect(document.querySelector(".app-nav")).not.toBeNull(), { timeout: 5000 });
   return () => unmount(app);
 }
 

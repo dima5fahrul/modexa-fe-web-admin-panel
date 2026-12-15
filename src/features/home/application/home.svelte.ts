@@ -2,7 +2,7 @@
 // A failed request counts as `null` (the prototype's rejected PromiseSettledResult).
 import { createApiResource } from "../../../shared/application/resource.svelte";
 import { countBudgets, countStatuses, homeError, rangeFor, type Inventory, type Period, type StatusRecord, type Summary } from "../domain/home";
-import { BUDGETS_PATH, MODELS_PATH, PROVIDERS_PATH, summaryPath } from "../data/homeRepository";
+import { ADMIN_MODELS_PATH, BUDGETS_PATH, PROVIDERS_PATH, summaryPath } from "../data/homeRepository";
 
 export function createHome() {
   let period = $state<Period>("7d");
@@ -11,7 +11,7 @@ export function createHome() {
 
   const summary = createApiResource<Summary>(() => summaryPath(range));
   const providers = createApiResource<StatusRecord[] | null>(() => PROVIDERS_PATH);
-  const models = createApiResource<StatusRecord[] | null>(() => MODELS_PATH);
+  const models = createApiResource<StatusRecord[] | null>(() => ADMIN_MODELS_PATH);
   const budgets = createApiResource<unknown[] | null>(() => BUDGETS_PATH);
 
   const loading = $derived(summary.loading || providers.loading || models.loading || budgets.loading);
