@@ -1,5 +1,5 @@
 import type { Page } from '@playwright/test'
-import type { Fixtures } from './mockApi.ts'
+import { apiError, type Fixtures } from './mockApi.ts'
 import type { Lang, Persona, Theme } from './personas.ts'
 
 /** `portal` = this admin panel (name kept from the user portal's harness). */
@@ -25,6 +25,16 @@ export interface VisualCase {
 
 export const cases: VisualCase[] = [
   { name: 'login', path: '/login', persona: 'anon', ready: 'form', full: true },
+  {
+    name: 'login-error', path: '/login', persona: 'anon', ready: 'form',
+    overrides: { 'POST /api/v1/auth/login': apiError(401, 'AUTH_INVALID_CREDENTIALS') },
+    act: async (page) => {
+      await page.fill('input[name="email"]', 'member@acme.test')
+      await page.fill('input[name="password"]', 'wrong-password')
+      await page.click('button[type="submit"]')
+      await page.locator('[role="alert"]').waitFor()
+    },
+  },
 ]
 
 export interface Variant { width: number; theme: Theme; lang: Lang }

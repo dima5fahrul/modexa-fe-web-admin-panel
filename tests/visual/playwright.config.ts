@@ -30,7 +30,8 @@ export default defineConfig({
       cwd: repoRoot,
       env: { VITE_USER_PORTAL_URL: 'http://portal.test' },
       url: 'http://localhost:5176',
-      reuseExistingServer: !process.env.CI,
+      // Never reuse: a plain `npm run dev` on 5176 lacks VITE_USER_PORTAL_URL and would show false link diffs.
+      reuseExistingServer: false,
       timeout: 60_000,
     },
   ],
