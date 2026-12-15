@@ -7,6 +7,7 @@ import { budgetsEmptyFixtures, budgetsFixtures } from './budgetsFixtures.ts'
 import { smartFixtures } from './smartFixtures.ts'
 import { usersFixtures } from './usersFixtures.ts'
 import { organizationsFixtures } from './organizationsFixtures.ts'
+import { settingsErrorFixtures, settingsFixtures, settingsSavedFixtures } from './settingsFixtures.ts'
 import { libraryEmptyFixtures, libraryFixtures } from './libraryFixtures.ts'
 import { providersEmptyFixtures, providersFixtures, providersTestFailFixtures } from './providersFixtures.ts'
 import { observabilityEmptyFixtures, observabilityErrorFixtures, observabilityFixtures } from './observabilityFixtures.ts'
@@ -62,6 +63,14 @@ const USERS = { persona: 'admin' as const, path: '/users', ready: '.admin-table 
 // Companies: one server page (limit 20) loads on open; 22 companies give a page 2 at offset 20.
 const ORGS = { persona: 'admin' as const, path: '/organizations', ready: '.admin-table tbody tr td', overrides: organizationsFixtures }
 // Prompt and Skill Library: the list and the customers (scope names) load on open.
+// Settings: the workspace settings load on open; saving PATCHes them and shows a success or error line.
+const SETTINGS = { persona: 'admin' as const, path: '/settings', ready: '.admin-form input', overrides: settingsFixtures }
+const saveSettings = (done: string) => async (page: Page) => {
+  await page.fill('.admin-form label:nth-of-type(2) input', 'Asia/Makassar')
+  await page.click('.admin-form button[type="submit"]')
+  await page.locator(done).waitFor()
+  await page.locator('.admin-form button[type="submit"]:not([disabled])').waitFor()
+}
 const PROMPTS = { persona: 'admin' as const, path: '/prompt-repository', ready: '.admin-table tbody tr td:not([colspan])', overrides: libraryFixtures }
 const SKILLS = { ...PROMPTS, path: '/skills-repository' }
 const openAddPrompt = async (page: Page) => {
@@ -269,6 +278,9 @@ export const cases: VisualCase[] = [
     act: async (page) => { await page.waitForFunction(() => !document.querySelector('td.admin-empty')?.textContent?.includes('...')) },
   },
   { ...CATALOG, name: 'catalog-no-providers', overrides: catalogNoProvidersFixtures, ready: '.admin-page-sub a[href="/models/providers"]' },
+  { ...SETTINGS, name: 'settings', full: true },
+  { ...SETTINGS, name: 'settings-saved', overrides: settingsSavedFixtures, act: saveSettings('.admin-page > .admin-success') },
+  { ...SETTINGS, name: 'settings-error', overrides: settingsErrorFixtures, act: saveSettings('.admin-page > .admin-error') },
 ]
 
 export interface Variant { width: number; theme: Theme; lang: Lang }

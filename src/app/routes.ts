@@ -8,7 +8,7 @@ import Placeholder from "./Placeholder.svelte";
 const toHome = { hooks: { beforeLoad: redirectHome }, "/": Placeholder, "*": Placeholder };
 
 // Pages still to be ported keep an explicit Placeholder route until their own task replaces it.
-// Single-segment pages (/settings, ...) fall to the "*slug" ModulePage until then.
+// Other single-segment pages fall to the "*slug" ModulePage until then.
 // The shell (AppLayout) stays in the entry bundle like in the prototype.
 export const routes = {
   "/login": () => import("../features/auth/ui/LoginPage.svelte"),
@@ -25,6 +25,7 @@ export const routes = {
     "/models/catalog": () => import("../features/model-catalog/ui/ModelCatalogPage.svelte"),
     "/models/budgets-limits": () => import("../features/budgets/ui/BudgetsPage.svelte"),
     "/models/smart-routing": () => import("../features/smart-routing/ui/SmartRoutingPage.svelte"),
+    "/settings": () => import("../features/settings/ui/SettingsPage.svelte"),
     "/models/routing-rules": toHome,
     "/models/complexity-router": toHome,
     "/models/pricing-overrides": toHome,
