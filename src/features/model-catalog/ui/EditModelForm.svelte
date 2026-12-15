@@ -44,9 +44,9 @@
     if (outParsed.value !== model.output_price_per_1m_tokens) body.output_price_per_1m_tokens = outParsed.value;
     if (ctxParsed.value !== model.context_window) body.context_window = ctxParsed.value;
     saving = Object.keys(body).length > 0;
-    formError = null;
     formError = await page.saveEdit(body);
-    saving = false;
+    // On success saveEdit closed the dialog and this form is gone; only a failure lands here.
+    if (formError) saving = false;
   }
 </script>
 

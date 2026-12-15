@@ -1,5 +1,8 @@
 {
   "$schema": "./node_modules/oxlint/configuration_schema.json",
   "plugins": ["typescript", "oxc"],
-  "rules": {}
+  "rules": {},
+  "overrides": [
+    { "files": ["src/features/model-catalog/domain/modelCatalog.ts"], "rules": { "no-useless-escape": "off" } }
+  ]
 }

@@ -1,5 +1,11 @@
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 
+// The shell cases visit / and /models/catalog: stub those lazy pages so these tests cover only the
+// shell and never pay for (or depend on) a real feature page.
+// A Svelte 5 component is a function of (anchor, props); this one renders nothing.
+vi.mock("../../home/ui/HomePage.svelte", () => ({ default: () => {} }));
+vi.mock("../../model-catalog/ui/ModelCatalogPage.svelte", () => ({ default: () => {} }));
+
 const fetchMock = vi.fn();
 const jwt = (claims: Record<string, unknown>) => `h.${btoa(JSON.stringify(claims)).replace(/=+$/, "")}.s`;
 const ADMIN_TOKEN = jwt({ sub: "usr_admin" });
@@ -19,8 +25,7 @@ async function start(url: string) {
   const { bootstrap } = await import("../../../app/bootstrap");
   const { unmount } = await import("svelte");
   const app = bootstrap(document.getElementById("root")!);
-  // The lazy page chunk (/models/catalog is a real page now) can take a while on a cold, busy run.
-  await vi.waitFor(() => expect(document.querySelector(".app-nav")).not.toBeNull(), { timeout: 5000 });
+  await vi.waitFor(() => expect(document.querySelector(".app-nav")).not.toBeNull());
   return () => unmount(app);
 }
 

@@ -18,8 +18,11 @@ const codeOr = (err: unknown, fallback: () => string): string => (err instanceof
 export function createModelCatalog() {
   const providerList = createApiResource<CatalogProvider[] | null>(() => PROVIDERS_PATH);
   const modelList = createApiResource<Model[] | null>(() => ADMIN_MODELS_PATH);
-  let actionError = $state<string | null>(null);
-  let loadErrorCleared = $state(false);
+  // P has one `error`: load() sets it on failure (a successful load never clears it) and only
+  // sync/toggle clear it (setError(null)) when they start. Until the first setError the error of the
+  // initial load (run by the resources) is shown straight from them.
+  let error = $state<string | null>(null);
+  let initialLoad = $state(true);
   let syncResult = $state<SyncResult | null>(null);
   let syncing = $state(false);
   let query = $state("");
@@ -32,19 +35,21 @@ export function createModelCatalog() {
   const providers = $derived(providerList.data ?? []);
   const models = $derived(modelList.data ?? []);
   const loadFailure = $derived(providerList.failure ?? modelList.failure);
-  const loadError = $derived(loadFailure && !loadErrorCleared ? codeOr(loadFailure, () => locale.ui("Could not load data. Try again.")) : null);
+  const loadError = $derived(loadFailure ? codeOr(loadFailure, () => locale.ui("Could not load data. Try again.")) : null);
   const loaded = $derived(!providerList.loading && !modelList.loading);
   const providerName = (id: string) => providers.find((p) => p.id === id)?.name ?? id;
   const visible = $derived(sortByName(filterModels(models, search.value, providerName), sortDir));
   const pager = createListPager(() => visible, () => `${search.value}|${sortDir}`, 20);
 
-  async function reload() {
-    loadErrorCleared = false;
-    await Promise.all([providerList.reload(), modelList.reload()]);
+  function setError(v: string | null) {
+    initialLoad = false;
+    error = v;
   }
-  function clearError() {
-    actionError = null;
-    loadErrorCleared = true;
+  // P's load(): sets the error on failure, leaves it as is on success.
+  async function reload() {
+    if (initialLoad) setError(loadError);
+    await Promise.all([providerList.reload(), modelList.reload()]);
+    if (loadError) setError(loadError);
   }
 
   return {
@@ -52,7 +57,7 @@ export function createModelCatalog() {
     get models() { return models; },
     get visible() { return visible; },
     get loaded() { return loaded; },
-    get error() { return actionError ?? loadError; },
+    get error() { return initialLoad ? loadError : error; },
     get syncResult() { return syncResult; },
     get syncing() { return syncing; },
     get query() { return query; },
@@ -65,13 +70,13 @@ export function createModelCatalog() {
     providerName,
     toggleSort() { sortDir = sortDir === "asc" ? "desc" : "asc"; },
     async sync() {
-      clearError();
+      setError(null);
       syncing = true;
       try {
         syncResult = await syncModels();
         await reload();
       } catch (err) {
-        actionError = codeOr(err, () => locale.ui("Sync failed. Try again."));
+        setError(codeOr(err, () => locale.ui("Sync failed. Try again.")));
       } finally {
         syncing = false;
       }
@@ -81,7 +86,7 @@ export function createModelCatalog() {
     async confirmToggle() {
       if (!toggling) return;
       const target = toggling;
-      clearError();
+      setError(null);
       togglingBusy = true;
       try {
         await updateModel(target.id, { status: target.status === "active" ? "disabled" : "active" });
@@ -89,7 +94,7 @@ export function createModelCatalog() {
         await reload();
       } catch (err) {
         toggling = null;
-        actionError = codeOr(err, () => locale.ui("Could not save changes. Try again."));
+        setError(codeOr(err, () => locale.ui("Could not save changes. Try again.")));
       } finally {
         togglingBusy = false;
       }
