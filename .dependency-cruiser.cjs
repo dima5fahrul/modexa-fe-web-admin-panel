@@ -2,6 +2,23 @@
 module.exports = {
   forbidden: [
     {
+      name: 'no-orphans',
+      comment:
+        'A module nothing imports (and that imports nothing) is dead code: delete it. Tests do not count as ' +
+        'importers (options.exclude), so a module kept alive only by its own test is reported too.',
+      severity: 'error',
+      from: {
+        orphan: true,
+        pathNot: [
+          '\\.d\\.ts$',
+          '^src/test/setup\\.ts$', // vitest setupFiles
+          '^src/features/[^/]+/index\\.ts$', // every feature keeps its public surface, even when empty
+          '^src/shared/ui/skeleton\\.ts$', // type-only import from .svelte files, invisible to the cruiser
+        ],
+      },
+      to: {},
+    },
+    {
       name: 'ui-not-to-data',
       severity: 'error',
       from: { path: '/ui/' },
@@ -60,6 +77,7 @@ module.exports = {
   ],
   options: {
     doNotFollow: { path: 'node_modules' },
+    exclude: { path: '\\.test\\.ts$' },
     tsPreCompilationDeps: true,
     tsConfig: { fileName: 'tsconfig.app.json' },
     enhancedResolveOptions: { extensions: ['.ts', '.js', '.svelte'] },

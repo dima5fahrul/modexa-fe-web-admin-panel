@@ -4,11 +4,13 @@ import { compression } from 'vite-plugin-compression2'
 
 // The admin panel is served at '/' for both dev and build. Dev runs on port 5176 so it can sit
 // next to the user portal (5174) and the React prototype (5173).
-export default defineConfig(({ command }) => ({
+// `vite --mode mock` (npm run dev:mock) answers the API from fixtures instead of the gateway.
+export default defineConfig(async ({ command, mode }) => ({
   base: '/',
   cacheDir: process.env.VITE_CACHE_DIR ?? 'node_modules/.vite',
   plugins: [
     svelte(),
+    ...(command === 'serve' && mode === 'mock' ? [(await import('./mock/plugin.ts')).mockApi()] : []),
     // Precompressed .gz/.br next to every text asset: nginx serves them with gzip_static (and brotli_static where available).
     ...(command === 'build' ? [compression({ algorithms: ['gzip', 'brotliCompress'], exclude: [/\.(png|jpe?g|webp|avif|woff2?)$/i], threshold: 1024 })] : []),
   ],
@@ -27,7 +29,7 @@ export default defineConfig(({ command }) => ({
   server: {
     port: 5176,
     strictPort: true,
-    proxy: {
+    proxy: mode === 'mock' ? undefined : {
       '/api': 'http://localhost:8080',
       '/v1': 'http://localhost:8080',
     },

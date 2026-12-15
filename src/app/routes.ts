@@ -1,14 +1,13 @@
 import type { Routes } from "sv-router";
 import { AppLayout } from "../features/shell";
 import { redirectHome, redirectNestedUnknown, requireAdmin } from "../shared/routing/guards";
-import Placeholder from "./Placeholder.svelte";
+import RedirectStub from "./RedirectStub.svelte";
 
 // Counterpart of the prototype's <Navigate to="/" replace /> routes.
 // sv-router only allows a component on a wildcard key, so the redirect lives on the group hook.
-const toHome = { hooks: { beforeLoad: redirectHome }, "/": Placeholder, "*": Placeholder };
+const toHome = { hooks: { beforeLoad: redirectHome }, "/": RedirectStub, "*": RedirectStub };
 
-// Pages still to be ported keep an explicit Placeholder route until their own task replaces it.
-// Other single-segment pages fall to the "*slug" ModulePage until then.
+// Single-segment paths without a page fall to the "*slug" ModulePage.
 // The shell (AppLayout) stays in the entry bundle like in the prototype.
 export const routes = {
   "/login": () => import("../features/auth/ui/LoginPage.svelte"),
