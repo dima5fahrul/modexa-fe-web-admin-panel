@@ -192,7 +192,8 @@ tes paritas.
 
 - Skrip npm sama dengan portal user: `dev`, `dev:mock`, `build`, `lint`, `test`, `test:visual`,
   `test:smoke`, `preview`, `perf:budget`.
-- Dev server di port **5175** (prototype 5173, portal user 5174), proxy `/api` dan `/v1` ke
+- Dev server di port **5176** (prototype 5173, portal user 5174, dan 5175 sudah dipakai server kedua di
+  harness tes visual portal user, jadi tidak boleh bentrok), proxy `/api` dan `/v1` ke
   `http://localhost:8080`. `dev:mock` menjawab API dari fixture admin.
 - `base` adalah `/` di dev maupun build.
 - Env saat build: `VITE_USER_PORTAL_URL` (opsional), `VITE_API_URL` (opsional, untuk web-vitals). Docker
@@ -212,7 +213,7 @@ tes paritas.
 1. **Unit test (Vitest), TDD:** domain tiap fitur (misalnya `modelCatalog`, filter dan format budgets,
    status MCP), guard admin dan penolakan login customer, navigasi admin (`isPathDisabled`, submenu, modul
    aktif), repository tiap fitur.
-2. **Paritas visual (Playwright), kriteria penerimaan utama:** prototype (5173) dan admin panel (5175)
+2. **Paritas visual (Playwright), kriteria penerimaan utama:** prototype (5173) dan admin panel (5176)
    berdampingan, semua `/api/**` dijawab fixture yang sama dengan persona admin platform. Setiap rute di
    lebar 1440 dan 390, terang dan gelap, ID dan EN, ditambah state penting: modal tambah/edit terbuka
    (provider, model, budget, tier/class smart routing, user, organisasi, MCP server), Select terbuka, state
