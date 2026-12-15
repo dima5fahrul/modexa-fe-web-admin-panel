@@ -1,8 +1,15 @@
-import type { Fixtures } from './mockApi.ts'
+import { apiError, loadFixtures, type Fixtures } from './mockApi.ts'
 
-// Base for admin cases: the platform admin's profile and a config with the Smart Routing module on.
+// Base for admin cases: fixtures/admin.json (the platform admin's profile and a config with the
+// Smart Routing module on) is the single source; mockApi already loads it for the admin persona.
 // Page fixtures are added by each page's task.
-export const adminBase: Fixtures = {
-  'GET /api/v1/me/profile': { id: 'usr_admin', email: 'admin@modexa.test', name: 'Ayu Admin', customer_id: null, customer_name: null, is_platform_admin: true, organization: null },
-  'GET /api/v1/me/config': { gateway_base_url: 'https://gateway.modexa.test', smart_routing_module: true, smart_routing: false },
+export const adminBase: Fixtures = loadFixtures('admin')
+
+// What the prototype's pages under the shell cases fetch (HomePage on `/`, ModelCatalogPage on
+// `/models/catalog`). The page area is masked, so empty lists and a failed summary are enough.
+export const shellPageFixtures: Fixtures = {
+  'GET /api/v1/observability/summary': apiError(503, 'UNAVAILABLE'),
+  'GET /api/v1/providers': [],
+  'GET /api/v1/models': [],
+  'GET /api/v1/budgets': [],
 }

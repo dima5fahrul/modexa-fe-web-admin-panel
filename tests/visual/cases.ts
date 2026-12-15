@@ -1,4 +1,5 @@
 import type { Page } from '@playwright/test'
+import { shellPageFixtures } from './adminFixtures.ts'
 import { apiError, type Fixtures } from './mockApi.ts'
 import type { Lang, Persona, Theme } from './personas.ts'
 
@@ -23,6 +24,11 @@ export interface VisualCase {
   width?: number
 }
 
+
+// Shell (sidebar, topbar, footer). The page area is masked: Task 4 renders a placeholder there.
+const SHELL = { persona: 'admin' as const, ready: '.app-topbar', mask: ['.app-content'], overrides: shellPageFixtures }
+const modelsToggle = '.app-nav-toggle[aria-controls="submenu-models"]'
+
 export const cases: VisualCase[] = [
   { name: 'login', path: '/login', persona: 'anon', ready: 'form', full: true },
   {
@@ -33,6 +39,33 @@ export const cases: VisualCase[] = [
       await page.fill('input[name="password"]', 'wrong-password')
       await page.click('button[type="submit"]')
       await page.locator('[role="alert"]').waitFor()
+    },
+  },
+  { ...SHELL, name: 'shell', path: '/', full: true },
+  {
+    ...SHELL, name: 'shell-collapsed', path: '/',
+    act: async (page) => {
+      await page.click('.app-brand-collapse')
+      await page.locator('.app-sidebar.collapsed').waitFor()
+    },
+  },
+  { ...SHELL, name: 'shell-models-open', path: '/models/catalog', ready: '#submenu-models' },
+  {
+    ...SHELL, name: 'shell-models-closed', path: '/models/catalog', ready: '#submenu-models',
+    act: async (page) => {
+      await page.click(modelsToggle)
+      await page.locator('#submenu-models').waitFor({ state: 'detached' })
+    },
+  },
+  {
+    ...SHELL, name: 'shell-smart-off', path: '/models/catalog', ready: '#submenu-models',
+    overrides: { ...shellPageFixtures, 'GET /api/v1/me/config': { gateway_base_url: 'https://gateway.modexa.test', smart_routing_module: false, smart_routing: false } },
+  },
+  {
+    ...SHELL, name: 'shell-mobile-open', path: '/', width: 390,
+    act: async (page) => {
+      await page.click('.app-menu-toggle')
+      await page.locator('.app-sidebar.open').waitFor()
     },
   },
 ]

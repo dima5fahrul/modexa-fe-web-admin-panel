@@ -23,7 +23,7 @@ function isResponse(v: unknown): v is FixtureResponse {
   return typeof v === 'object' && v !== null && '$status' in v
 }
 
-function load(name: string): Fixtures {
+export function loadFixtures(name: string): Fixtures {
   const file = fileURLToPath(new URL(`./fixtures/${name}.json`, import.meta.url))
   return existsSync(file) ? (JSON.parse(readFileSync(file, 'utf8')) as Fixtures) : {}
 }
@@ -34,7 +34,7 @@ export const unmatched = new WeakMap<Page, string[]>()
 // Layering: fixtures/common.json < fixtures/<persona>.json < overrides.
 // Matching is by method + pathname (query ignored, unless a key with the exact "?query" exists).
 export async function mockApi(page: Page, persona: Persona, overrides: Fixtures = {}): Promise<void> {
-  const table: Fixtures = { ...load('common'), ...load(persona), ...overrides }
+  const table: Fixtures = { ...loadFixtures('common'), ...loadFixtures(persona), ...overrides }
   const misses: string[] = []
   unmatched.set(page, misses)
   await page.route('**/api/v1/**', async (route) => {

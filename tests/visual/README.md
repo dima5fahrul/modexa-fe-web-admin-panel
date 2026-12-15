@@ -17,7 +17,7 @@ Playwright starts the dev servers (prototype on 5173, admin panel on 5176 with
 `VITE_USER_PORTAL_URL=http://portal.test`) or reuses running ones. `normalize.ts` reads
 `href="http://portal.test"` as `/me` and `href="http://portal.test/register"` as `/register`
 (the prototype links in-app). Personas used: `anon`, `admin`, and `member` (rejection cases only).
-`adminFixtures.ts` exports `adminBase` (admin profile, config with `smart_routing_module: true`).
+`adminFixtures.ts` exports `adminBase` (re-export of `fixtures/admin.json`: admin profile, config with `smart_routing_module: true`).
 
 ## Files
 
