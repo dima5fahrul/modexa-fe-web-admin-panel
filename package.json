@@ -6,8 +6,9 @@
   "scripts": {
     "dev": "vite",
     "build": "svelte-check && vite build",
-    "lint": "oxlint && depcruise src && tsc -p tsconfig.node.json",
+    "lint": "oxlint && depcruise src && tsc -p tests/visual/tsconfig.json && tsc -p tsconfig.node.json",
     "test": "vitest run",
+    "test:visual": "playwright test -c tests/visual",
     "preview": "vite preview"
   },
   "dependencies": {
