@@ -8,3 +8,5 @@ export const orgBase = (orgId: string): string => `/api/v1/org/${orgId}`;
 export const PROVIDERS_PATH = "/api/v1/providers";
 // The admin model catalog (not the portal's /me/models above).
 export const ADMIN_MODELS_PATH = "/api/v1/models";
+// The budget list (Budgets & Limits page, home inventory).
+export const BUDGETS_PATH = "/api/v1/budgets";

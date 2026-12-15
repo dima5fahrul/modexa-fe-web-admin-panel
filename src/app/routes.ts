@@ -19,7 +19,7 @@ export const routes = {
     "/observability": () => import("../features/observability/ui/ObservabilityPage.svelte"),
     "/models/providers": () => import("../features/providers/ui/ProvidersPage.svelte"),
     "/models/catalog": () => import("../features/model-catalog/ui/ModelCatalogPage.svelte"),
-    "/models/budgets-limits": Placeholder,
+    "/models/budgets-limits": () => import("../features/budgets/ui/BudgetsPage.svelte"),
     "/models/smart-routing": Placeholder,
     "/models/routing-rules": toHome,
     "/models/complexity-router": toHome,
