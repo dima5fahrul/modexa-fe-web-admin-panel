@@ -8,6 +8,7 @@ import { smartFixtures } from './smartFixtures.ts'
 import { usersFixtures } from './usersFixtures.ts'
 import { organizationsFixtures } from './organizationsFixtures.ts'
 import { settingsErrorFixtures, settingsFixtures, settingsSavedFixtures } from './settingsFixtures.ts'
+import { mcpFixtures } from './mcpFixtures.ts'
 import { libraryEmptyFixtures, libraryFixtures } from './libraryFixtures.ts'
 import { providersEmptyFixtures, providersFixtures, providersTestFailFixtures } from './providersFixtures.ts'
 import { observabilityEmptyFixtures, observabilityErrorFixtures, observabilityFixtures } from './observabilityFixtures.ts'
@@ -90,6 +91,17 @@ const openBalance = async (page: Page) => {
 const openPanelModal = (panel: number, form: string) => async (page: Page) => {
   await page.locator('.smart-panel').nth(panel).locator('.smart-head .admin-button').click()
   await page.locator(`dialog.admin-modal[open] ${form} .admin-modal-actions`).waitFor()
+}
+// MCP Gateway: servers and settings load on open; the Catalog tab (default) loads the catalog.
+const MCP = { persona: 'admin' as const, path: '/mcp-gateway', ready: '.mcp-card', overrides: mcpFixtures }
+const mcpServersTab = async (page: Page) => {
+  await page.click('.mcp-tab:nth-child(2)')
+  await page.locator('.admin-table tbody tr td').first().waitFor()
+}
+const mcpServerModal = (button: number, done: string) => async (page: Page) => {
+  await mcpServersTab(page)
+  await page.click(`.admin-table tbody tr:first-child .admin-actions .admin-button:nth-child(${button})`)
+  await page.locator(`dialog.admin-modal[open] ${done}`).waitFor()
 }
 const modelsToggle = '.app-nav-toggle[aria-controls="submenu-models"]'
 
@@ -278,6 +290,26 @@ export const cases: VisualCase[] = [
     act: async (page) => { await page.waitForFunction(() => !document.querySelector('td.admin-empty')?.textContent?.includes('...')) },
   },
   { ...CATALOG, name: 'catalog-no-providers', overrides: catalogNoProvidersFixtures, ready: '.admin-page-sub a[href="/models/providers"]' },
+  { ...MCP, name: 'mcp-catalog', full: true },
+  {
+    ...MCP, name: 'mcp-add-server',
+    act: async (page) => {
+      await page.click('.mcp-toolbar .admin-button')
+      await page.locator('dialog.admin-modal[open] .admin-modal-actions').waitFor()
+      await page.locator('dialog.admin-modal[open] .modexa-select-trigger').nth(2).click()
+      await page.locator('[role="listbox"] [role="option"]').nth(1).click()
+      await page.locator('dialog.admin-modal[open] input[type="password"]').waitFor()
+    },
+  },
+  { ...MCP, name: 'mcp-servers', act: mcpServersTab },
+  { ...MCP, name: 'mcp-connect', act: mcpServerModal(2, '.admin-modal-actions') },
+  {
+    ...MCP, name: 'mcp-tools', act: async (page) => {
+      await mcpServerModal(3, '.mcp-tool-item:first-child')(page)
+      await page.locator('dialog.admin-modal[open] .admin-modal-actions .admin-button').waitFor()
+    },
+  },
+  { ...MCP, name: 'mcp-filter', act: mcpServerModal(4, '.admin-modal-actions') },
   { ...SETTINGS, name: 'settings', full: true },
   { ...SETTINGS, name: 'settings-saved', overrides: settingsSavedFixtures, act: saveSettings('.admin-page > .admin-success') },
   { ...SETTINGS, name: 'settings-error', overrides: settingsErrorFixtures, act: saveSettings('.admin-page > .admin-error') },

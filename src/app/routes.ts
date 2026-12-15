@@ -26,6 +26,7 @@ export const routes = {
     "/models/budgets-limits": () => import("../features/budgets/ui/BudgetsPage.svelte"),
     "/models/smart-routing": () => import("../features/smart-routing/ui/SmartRoutingPage.svelte"),
     "/settings": () => import("../features/settings/ui/SettingsPage.svelte"),
+    "/mcp-gateway": () => import("../features/mcp-gateway/ui/McpGatewayPage.svelte"),
     "/models/routing-rules": toHome,
     "/models/complexity-router": toHome,
     "/models/pricing-overrides": toHome,

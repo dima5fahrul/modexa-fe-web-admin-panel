@@ -44,6 +44,9 @@ export function createApiResource<T>(path: () => string | null): ApiResource<T> 
         return data;
       },
       enabled: p !== null,
+      // Notify on every change, not only for the props read so far: a resource read first after its
+      // answer arrived (e.g. a tab opened later) would otherwise keep showing the stale result.
+      notifyOnChangeProps: "all",
       ...queryOptionsFor(p ?? ""),
     };
   }, () => queryClient);
