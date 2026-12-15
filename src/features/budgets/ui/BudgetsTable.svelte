@@ -5,12 +5,10 @@
   import type { BudgetsState } from "../application/budgets.svelte";
   import { budgetTargets, formatLimit } from "../domain/budgets";
   import BudgetUsageCells from "./BudgetUsageCells.svelte";
-  import { periodLabel, scopeLabel } from "./periodLabel";
+  import { periodLabel, scopeLabel, tokens } from "./labels";
 
   let { page }: { page: BudgetsState } = $props();
   const ui = locale.ui;
-  const pg = $derived(page.pager);
-  const tokens = (value: string) => locale.ui("{value}M tokens", { value });
 </script>
 
 <div class="admin-table-scroll"><table class="admin-table">
@@ -26,7 +24,7 @@
     </tr>
   </thead>
   <tbody>
-    {#each pg.pageItems as b (b.id)}
+    {#each page.pager.pageItems as b (b.id)}
       <tr>
         <td>{scopeLabel(b.scope_type)}</td>
         <td>{budgetTargets(b, page.names)}</td>
@@ -40,4 +38,4 @@
     {/each}
   </tbody>
 </table></div>
-<Pagination page={pg.page} pageSize={pg.pageSize} pageCount={pg.pageCount} total={pg.total} onPage={pg.setPage} onPageSize={pg.setPageSize} />
+<Pagination page={page.pager.page} pageSize={page.pager.pageSize} pageCount={page.pager.pageCount} total={page.pager.total} onPage={page.pager.setPage} onPageSize={page.pager.setPageSize} />

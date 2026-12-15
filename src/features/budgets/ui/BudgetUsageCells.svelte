@@ -4,12 +4,12 @@
   import { locale } from "../../../shared/i18n/locale.svelte";
   import { createBudgetUsage } from "../application/budgetUsage.svelte";
   import { formatLimit, type Budget } from "../domain/budgets";
+  import { tokens } from "./labels";
 
   let { budget }: { budget: Budget } = $props();
   const usage = createBudgetUsage(() => budget);
   const u = $derived(usage.current);
   const over = $derived(usage.over);
-  const tokens = (value: string) => locale.ui("{value}M tokens", { value });
 </script>
 
 <td>

@@ -2,21 +2,13 @@
 // paging, the delete action and the page error. Each row reads its own usage (BudgetUsageCells);
 // reload() refetches the list and every usage on screen, like the prototype's load().
 import { createListPager } from "../../../shared/application/listPager.svelte";
-import { queryClient } from "../../../shared/application/queryClient";
-import { createApiResource } from "../../../shared/application/resource.svelte";
-import { ApiError } from "../../../shared/data/apiClient";
+import { codeOr } from "../../../shared/application/codeOr";
+import { createApiResource, refetchActivePaths } from "../../../shared/application/resource.svelte";
 import { locale } from "../../../shared/i18n/locale.svelte";
-import { BUDGETS_PATH, deleteBudget, SCOPE_OPTIONS_PATH } from "../data/budgetsRepository";
+import { BUDGETS_PATH, deleteBudget, isUsagePath, SCOPE_OPTIONS_PATH } from "../data/budgetsRepository";
 import { targetNames, type Budget, type ScopeOptions } from "../domain/budgets";
 
-// An ApiError's code (shown through feedback()), or the given sentence.
-export const codeOr = (err: unknown, fallback: () => string): string => (err instanceof ApiError ? err.code : fallback());
-
 const NO_OPTIONS: ScopeOptions = { providers: [], models: [], users: [] };
-const isUsageKey = (key: readonly unknown[]): boolean => {
-  const path = String(key[1]);
-  return path.startsWith(`${BUDGETS_PATH}/`) && path.endsWith("/usage");
-};
 
 export function createBudgets() {
   const list = createApiResource<Budget[] | null>(() => BUDGETS_PATH);
@@ -40,7 +32,7 @@ export function createBudgets() {
   async function reload() {
     await Promise.all([
       list.reload(),
-      queryClient.refetchQueries({ predicate: (q) => isUsageKey(q.queryKey), type: "active" }),
+      refetchActivePaths(isUsagePath),
     ]);
     if (list.failure) setError(loadError);
   }

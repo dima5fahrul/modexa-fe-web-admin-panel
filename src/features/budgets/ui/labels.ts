@@ -1,4 +1,4 @@
-// Labels of the budget periods and scopes shown by P:pages/BudgetsPage.tsx.
+// Labels of the budget periods, scopes and token amounts shown by P:pages/BudgetsPage.tsx.
 import { locale } from "../../../shared/i18n/locale.svelte";
 
 export function periodLabel(p: string): string {
@@ -17,3 +17,6 @@ export function scopeLabel(t: string): string {
   if (t === "customer") return locale.ui("Customer (tenant)");
   return locale.label(t);
 }
+
+// Token wording passed to formatLimit.
+export const tokens = (value: string): string => locale.ui("{value}M tokens", { value });

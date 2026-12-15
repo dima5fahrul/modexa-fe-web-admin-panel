@@ -2,7 +2,8 @@
 import { locale } from "../../../shared/i18n/locale.svelte";
 import { createBudget } from "../data/budgetsRepository";
 import { apiScope, checkLimit, shortID } from "../domain/budgets";
-import { codeOr, type BudgetsState } from "./budgets.svelte";
+import { codeOr } from "../../../shared/application/codeOr";
+import type { BudgetsState } from "./budgets.svelte";
 
 // Shape of SearchMultiSelect's MultiOption.
 export interface TargetOption { value: string; label: string; hint?: string }

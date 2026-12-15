@@ -19,6 +19,17 @@ function keyFor(path: string | null): readonly ["api", string | null] {
   return ["api", path];
 }
 
+// Refetches every on-screen resource whose path matches (markCacheStale leaves those alone).
+export async function refetchActivePaths(match: (path: string) => boolean): Promise<void> {
+  await queryClient.refetchQueries({
+    type: "active",
+    predicate: (q) => {
+      const key = q.queryKey as readonly unknown[];
+      return key.length === 2 && key[0] === keyFor(null)[0] && typeof key[1] === "string" && match(key[1]);
+    },
+  });
+}
+
 export function createApiResource<T>(path: () => string | null): ApiResource<T> {
   const query = createQuery<T | null>(() => {
     const p = path();

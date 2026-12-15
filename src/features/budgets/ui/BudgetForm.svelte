@@ -6,7 +6,7 @@
   import Select from "../../../shared/ui/Select.svelte";
   import type { BudgetFormState } from "../application/budgetForm.svelte";
   import { PERIODS, UI_SCOPES } from "../domain/budgets";
-  import { periodLabel } from "./periodLabel";
+  import { periodLabel } from "./labels";
 
   let { form }: { form: BudgetFormState } = $props();
   const ui = locale.ui;

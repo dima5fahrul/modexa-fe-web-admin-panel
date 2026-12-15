@@ -4,16 +4,13 @@
 import { debounced } from "../../../shared/application/debounced.svelte";
 import { createListPager } from "../../../shared/application/listPager.svelte";
 import { createApiResource } from "../../../shared/application/resource.svelte";
-import { ApiError } from "../../../shared/data/apiClient";
+import { codeOr } from "../../../shared/application/codeOr";
 import { locale } from "../../../shared/i18n/locale.svelte";
 import {
   ADMIN_MODELS_PATH, PROVIDERS_PATH, syncModels, updateModel,
   type CatalogProvider, type Model, type SyncResult,
 } from "../data/modelCatalogRepository";
 import { filterModels, sortByName } from "../domain/modelCatalog";
-
-// An ApiError's code (shown through feedback()), or the given sentence.
-const codeOr = (err: unknown, fallback: () => string): string => (err instanceof ApiError ? err.code : fallback());
 
 export function createModelCatalog() {
   const providerList = createApiResource<CatalogProvider[] | null>(() => PROVIDERS_PATH);

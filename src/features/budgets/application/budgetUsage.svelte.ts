@@ -5,6 +5,7 @@ import { usagePath } from "../data/budgetsRepository";
 import type { Budget, BudgetUsage } from "../domain/budgets";
 
 export function createBudgetUsage(budget: () => Budget) {
+  // Per-row read with gcTime 0: revisiting a page re-reads its usage (P reads all once per load()).
   const usage = createApiResource<BudgetUsage>(() => usagePath(budget().id));
   const current = $derived(usage.failure ? null : usage.data);
   return {

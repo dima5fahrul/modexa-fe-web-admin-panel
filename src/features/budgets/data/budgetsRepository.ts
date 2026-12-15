@@ -6,6 +6,9 @@ export { BUDGETS_PATH };
 export const SCOPE_OPTIONS_PATH = `${BUDGETS_PATH}/scope-options`;
 export const usagePath = (id: string): string => `${BUDGETS_PATH}/${id}/usage`;
 
+// True for a path built by usagePath().
+export const isUsagePath = (path: string): boolean => path.startsWith(`${BUDGETS_PATH}/`) && path.endsWith("/usage");
+
 export interface NewBudget { scope_type: string; target_ids: string[]; limit_type: string; limit_input: string; period: string }
 
 export const createBudget = (body: NewBudget): Promise<unknown> => apiPost(BUDGETS_PATH, body);

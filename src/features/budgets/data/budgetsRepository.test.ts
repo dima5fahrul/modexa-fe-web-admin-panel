@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { createBudget, deleteBudget, usagePath } from "./budgetsRepository";
+import { createBudget, deleteBudget, isUsagePath, usagePath } from "./budgetsRepository";
 
 const fetchMock = vi.fn<typeof fetch>();
 vi.stubGlobal("fetch", fetchMock);
@@ -23,5 +23,7 @@ describe("budgets repository", () => {
     expect(String(url)).toBe("/api/v1/budgets/b-1");
     expect(init?.method).toBe("DELETE");
     expect(usagePath("b-1")).toBe("/api/v1/budgets/b-1/usage");
+    expect(isUsagePath(usagePath("b-1"))).toBe(true);
+    expect(isUsagePath("/api/v1/budgets")).toBe(false);
   });
 });
