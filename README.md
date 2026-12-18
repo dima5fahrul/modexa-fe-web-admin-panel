@@ -28,7 +28,19 @@ npm run dev:mock                          # http://localhost:5176, API dijawab d
 Login dengan email dan password apa saja: hasilnya selalu token admin platform. Datanya diambil dari
 fixture tes visual (`tests/visual/*Fixtures.ts`, digabung di `mock/fixtures.ts`). Perubahan data (tambah
 provider, simpan setelan) tidak disimpan: mock menjawab `501 MOCK_READ_ONLY`. Endpoint tanpa fixture
-dicatat di terminal (`[mock] no fixture: ...`). Mode ini hanya untuk dev server, tidak ikut ke build produksi.
+dicatat di terminal (`[mock] no fixture: ...`). Build biasa (`npm run build`) tidak membawa mock ini.
+
+### Prototipe di Vercel (build mock)
+
+```sh
+npm run build:mock                        # dist/ statis, API dijawab di browser dari fixture yang sama
+```
+
+`https://modexa-admin-panel.vercel.app` dibangun dengan `build:mock` (lihat `vercel.json`): tidak ada
+gateway, tidak ada request ke server asli. `mock/plugin.ts` (`mockBuild`) memuat `mock/browser/install.ts`
+sebelum aplikasi. File itu mengganti `fetch` untuk `/api` dan `/v1`, lalu langsung memasang sesi admin demo
+(`admin@modexa.test`), jadi pengunjung tidak perlu login. Setelah Keluar, email dan password apa saja bisa
+dipakai. Setiap push ke `main` di GitHub langsung di-deploy.
 
 ## Env
 

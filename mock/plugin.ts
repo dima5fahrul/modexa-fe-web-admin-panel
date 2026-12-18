@@ -1,7 +1,9 @@
 // `npm run dev:mock` (vite --mode mock): answers /api/v1 from fixtures instead of the gateway, so the
-// admin panel can be browsed without a backend. Dev server only; nothing here reaches the build.
+// admin panel can be browsed without a backend. `npm run build:mock` (mockBuild below) bakes the same
+// mock into a static build instead (mock/browser/install.ts); the normal build carries none of it.
 // Log in with any email and password: the token is a platform admin token (no customer_id).
 import type { IncomingMessage, ServerResponse } from 'node:http'
+import { fileURLToPath } from 'node:url'
 import type { Plugin } from 'vite'
 import type { FixtureResponse, Fixtures } from '../tests/visual/mockApi.ts'
 import { adminFixtures } from './fixtures.ts'
@@ -70,6 +72,24 @@ export function mockApi(): Plugin {
         if (method === 'GET') return fail(res, 404, 'NOT_FOUND', 'no mock data for this request')
         return fail(res, 501, 'MOCK_READ_ONLY', 'Mock mode: changes are not saved')
       })
+    },
+  }
+}
+
+// `npm run build:mock`: the page loads mock/browser/install.ts before the app, and the fixture files'
+// imports of tests/visual/mockApi.ts (node:fs) resolve to its browser twin.
+export function mockBuild(): Plugin {
+  const browserApi = fileURLToPath(new URL('./browser/visualApi.ts', import.meta.url))
+  return {
+    name: 'modexa-mock-build',
+    apply: 'build',
+    enforce: 'pre',
+    resolveId(source, importer) {
+      return importer && /(^|\/)mockApi(\.ts)?$/.test(source) ? browserApi : null
+    },
+    transformIndexHtml: {
+      order: 'pre',
+      handler: () => [{ tag: 'script', attrs: { type: 'module', src: '/mock/browser/install.ts' }, injectTo: 'head' }],
     },
   }
 }
